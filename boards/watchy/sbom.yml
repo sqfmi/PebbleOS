@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+#
+# Third-party code kept in the board tree, see docs/third_party/sbom.md.
+
+components:
+  - name: ssd1681-fast
+    path: idf/components/ssd1681_fast
+    supplier: kuslota
+    description: fast partial-refresh SSD1681 e-paper driver from InkBoy, with Waveshare waveforms
+    license: MIT
+    url: https://github.com/kuslota/InkBoy
