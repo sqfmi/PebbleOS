@@ -18,6 +18,7 @@ config VIBE_SHELL
 rsource "Kconfig.aw86225"
 rsource "Kconfig.aw8623x"
 rsource "Kconfig.drv2604"
+rsource "Kconfig.idf"
 rsource "Kconfig.sim"
 
 module = DRIVER_VIBE

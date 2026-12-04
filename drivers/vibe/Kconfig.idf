@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config VIBE_IDF
+    bool "ESP-IDF board motor"
+    default y
+    depends on SOC_FAMILY_ESP
+    help
+      Vibration motor of an ESP-IDF application board, driven by the
+      board's ESP-IDF component.
