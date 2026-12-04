@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+if SOC_ESP32S3
+
+config SOC_ESP_KERNEL_HEAP_SIZE
+    int "Kernel heap size in bytes"
+    default 131072
+    help
+      Memory of the kernel heap, in the internal RAM ESP-IDF leaves.
+
+endif # SOC_ESP32S3

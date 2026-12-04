@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_ESP32S3
+    bool "ESP32-S3"
+    select SOC_FAMILY_ESP
+    select ARCH_IDF
+    select SOC_HAS_RESET
+    select TIMER_IDF
+    help
+      Espressif ESP32-S3, dual-core Xtensa LX7. The kernel runs on the
+      second core, ESP-IDF's own work on the first.

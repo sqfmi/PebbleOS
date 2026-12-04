@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config SOC_FAMILY_ESP
+    bool
+    help
+      Espressif ESP32 SoCs. The firmware is an application of ESP-IDF,
+      which drives the hardware for it: see kernel/arch/idf.
+
+rsource "*/Kconfig"

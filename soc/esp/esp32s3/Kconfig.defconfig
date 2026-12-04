@@ -1,0 +1,35 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+if SOC_ESP32S3
+
+choice LIBC
+    default LIBC_HOST
+endchoice
+
+# The flash the firmware sees is a data partition of ESP-IDF's partition
+# table, which the board sizes.
+config FLASH_BASE
+    default 0x00000000
+
+config FLASH_OFFSET
+    default 0x0
+
+# Nominal: ESP-IDF stores and maps the code.
+config FLASH_SIZE
+    default 0x800000
+
+config FW_FLASH_SIZE
+    default 0x300000
+
+# Nominal: RAM comes from ESP-IDF.
+config SRAM_BASE
+    default 0x3fc88000
+
+config SRAM_SIZE
+    default 0x60000
+
+config NUM_IRQS
+    default 32
+
+endif # SOC_ESP32S3

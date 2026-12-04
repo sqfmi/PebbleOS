@@ -1,0 +1,33 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+menu "PebbleOS host"
+
+config PBL_HOST_KERNEL_CORE
+    int "Core the kernel runs on"
+    range 0 1
+    default 1
+    help
+      Core of the kernel threads and of the task delivering their
+      interrupts. ESP-IDF's own tasks, the drivers' among them, are best
+      kept on the other one.
+
+config PBL_HOST_KERNEL_TASK_PRIO
+    int "Priority of the kernel threads' tasks"
+    default 5
+
+config PBL_HOST_IRQ_TASK_PRIO
+    int "Priority of the interrupt task"
+    default 20
+    help
+      Above the kernel threads', which it preempts.
+
+config PBL_HOST_IRQ_TASK_STACK_SIZE
+    int "Stack of the interrupt task, in bytes"
+    default 6144
+
+config PBL_HOST_CONSOLE_BUFFER_SIZE
+    int "Console output buffer, in bytes"
+    default 8192
+
+endmenu
