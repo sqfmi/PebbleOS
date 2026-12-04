@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config ARCH_IDF
+    bool
+    select ARCH_HOSTED
+    select ARCH_HAS_RESET
+    select ARCH_HAS_THREAD_ABORTED
+    help
+      Kernel threads run as FreeRTOS tasks of an ESP-IDF application, one
+      at a time, on one core. Interrupts come from the host's drivers,
+      through a task that preempts them. Selected by the SoC.
+
+if ARCH_IDF
+
+config ARCH_IDF_STACK_EXTRA
+    int "Stack added to every thread, in bytes"
+    default 2048
+    help
+      Stack each task gets on top of twice what its kernel thread asks
+      for, to hold the FreeRTOS context and the windowed Xtensa frames.
+
+config ARCH_IDF_BOOT_STACK_SIZE
+    int "Stack of the boot task, in bytes"
+    default 4096
+    help
+      Stack of the task that initializes the kernel and starts it.
+
+endif # ARCH_IDF
