@@ -14,6 +14,7 @@ idf_component_register(
     flash.c
     host.c
     idf_host.c
+    soc.c
     timer.c
   INCLUDE_DIRS
     include

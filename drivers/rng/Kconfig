@@ -13,6 +13,7 @@ rsource "Kconfig.nrf_cracen"
 rsource "Kconfig.sf32lb"
 rsource "Kconfig.stm32"
 rsource "Kconfig.qemu"
+rsource "Kconfig.idf"
 rsource "Kconfig.posix"
 
 config RNG_SHELL
