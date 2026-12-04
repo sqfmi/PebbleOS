@@ -12,7 +12,7 @@
 # sections sorted by name, and ELF hosts do not insert the fragments (yet).
 # Without the script, PBL_SECTION() is a no-op and code collecting objects
 # across files uses PBL_ITERABLE_SECTION().
-if(CONFIG_ARCH_POSIX)
+if(CONFIG_ARCH_HOSTED)
   set(PBL_LINKER_SCRIPT OFF)
   add_compile_definitions(PBL_NO_LINKER_SCRIPT)
 else()

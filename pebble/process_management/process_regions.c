@@ -5,7 +5,7 @@
 
 #include <pbl/kernel/thread.h>
 
-#if defined(UNITTEST) || defined(CONFIG_ARCH_POSIX)
+#if defined(UNITTEST) || defined(CONFIG_ARCH_HOSTED)
 static const uint32_t __APP_RAM__ = 0;
 static const uint32_t __APP_RAM_size__ = 0;
 static const uint32_t __WORKER_RAM__ = 0;

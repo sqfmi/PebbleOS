@@ -3,7 +3,7 @@
 
 menu "C library"
 
-choice
+choice LIBC
     prompt "C library"
     default LIBC_PICOLIBC
     help
@@ -33,10 +33,10 @@ config LIBC_PICOLIBC
 
 config LIBC_HOST
     bool "Host C library"
-    depends on SOC_POSIX
+    depends on ARCH_HOSTED
     help
-      The C library of the host the firmware runs on as a native
-      application.
+      The C library of the host the firmware runs on as an application:
+      the system's for a native build, ESP-IDF's on an ESP32.
 
 endchoice
 

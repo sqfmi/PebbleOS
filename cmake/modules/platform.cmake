@@ -3,7 +3,8 @@
 #
 # Board-level facts derived from the configuration.
 
-if(NOT PBL_BOARD_RUNNERS AND NOT CONFIG_QEMU AND NOT CONFIG_SOC_POSIX)
+# Hosted builds are run, or flashed, by their host.
+if(NOT PBL_BOARD_RUNNERS AND NOT CONFIG_QEMU AND NOT CONFIG_ARCH_HOSTED)
   message(FATAL_ERROR "Board ${PBL_BOARD} does not define any supported runners")
 endif()
 

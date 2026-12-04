@@ -290,6 +290,14 @@ config KERNEL_MUTEX_LOCK_LR
       pbl_mutex::lock_lr, to find who holds a mutex from a debugger or a
       core dump.
 
+config ARCH_HOSTED
+    bool
+    help
+      The firmware runs as an application of a host, whose threads run the
+      kernel threads: linked by the host's linker without the firmware
+      linker script, with the host's C library, and without an MPU.
+      Selected by the architecture.
+
 config ARCH_HAS_RESET
     bool
     help

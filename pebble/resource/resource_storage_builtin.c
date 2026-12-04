@@ -28,7 +28,7 @@ bool resource_storage_builtin_bytes_are_readonly(const void *bytes) {
   if (bytes == nullptr) {
     return false;
   }
-#ifdef CONFIG_ARCH_POSIX
+#ifdef CONFIG_ARCH_HOSTED
   // No flash region to check against: look for the resource itself.
   for (unsigned int i = 0; i < g_num_builtin_resources; ++i) {
     const uint8_t *start = g_builtin_resources[i].address;

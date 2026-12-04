@@ -52,7 +52,7 @@ set(applib_malloc_h ${CMAKE_CURRENT_BINARY_DIR}/applib_malloc.auto.h)
 set(applib_malloc_c ${CMAKE_CURRENT_BINARY_DIR}/applib_malloc.auto.c)
 file(GLOB applib_malloc_templates CONFIGURE_DEPENDS ${PBL_BASE}/tools/applib_malloc*)
 set(applib_malloc_args "")
-if(CONFIG_ARCH_POSIX)
+if(CONFIG_ARCH_HOSTED)
   list(APPEND applib_malloc_args --no-size-checks)
 endif()
 add_custom_command(

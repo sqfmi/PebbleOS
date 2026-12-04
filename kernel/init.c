@@ -62,7 +62,7 @@ void kernel_init(int (*entry)(void)) {
   pbl_kernel_start();
 }
 
-#ifndef CONFIG_ARCH_POSIX
+#ifndef CONFIG_ARCH_HOSTED
 extern uint8_t __data_load_start[];
 extern uint8_t __data_start[];
 extern uint8_t __data_end[];

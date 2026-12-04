@@ -27,8 +27,8 @@ add_library(app OBJECT)
 target_link_libraries(app PRIVATE pbl_interface)
 add_dependencies(app pbl_generated_headers)
 set_property(GLOBAL APPEND PROPERTY PBL_OBJECT_LIBS app)
-# A native build's main() is the host process entry.
-if(CONFIG_ARCH_POSIX)
+# A hosted build's main() is not the host's.
+if(CONFIG_ARCH_HOSTED)
   target_compile_definitions(app PRIVATE main=pbl_app_main)
 endif()
 
