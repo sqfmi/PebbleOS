@@ -9,9 +9,10 @@ else()
   set(shell normal)
 endif()
 
-# The launcher's app registry, and the app id defines the sources use.
+# The launcher's app registry, and the app id defines the sources use. Hosted builds have no
+# stored apps (see ../CMakeLists.txt).
 set(registry_args "")
-if(CONFIG_SOC_POSIX)
+if(CONFIG_ARCH_HOSTED)
   list(APPEND registry_args --no-resource-apps)
 endif()
 set(registry ${CMAKE_CURRENT_BINARY_DIR}/system_app_registry_list.auto.h)

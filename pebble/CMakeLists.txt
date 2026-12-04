@@ -97,8 +97,8 @@ if(NOT CONFIG_RECOVERY_FW)
 endif()
 
 # The stored apps are built for the watch, which the recovery firmware runs
-# none on.
-if(NOT CONFIG_RECOVERY_FW AND NOT CONFIG_SOC_POSIX)
+# none on, with the firmware's compiler, which a hosted build's is not.
+if(NOT CONFIG_RECOVERY_FW AND NOT CONFIG_ARCH_HOSTED)
   add_subdirectory(apps/stored ${pebble_bin}/apps/stored)
 endif()
 
