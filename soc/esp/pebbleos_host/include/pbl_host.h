@@ -10,3 +10,4 @@ void pbl_host_start(void);
 //! Parts of pbl_host_start().
 void pbl_host_console_init(void);
 void pbl_host_timer_init(void);
+void pbl_host_call_init(void);

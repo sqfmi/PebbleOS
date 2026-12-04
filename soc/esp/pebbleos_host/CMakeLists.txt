@@ -9,6 +9,7 @@ set(pbl_base ${CMAKE_CURRENT_LIST_DIR}/../../..)
 
 idf_component_register(
   SRCS
+    call.c
     console.c
     host.c
     idf_host.c

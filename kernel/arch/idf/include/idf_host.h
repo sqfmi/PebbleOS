@@ -82,6 +82,34 @@ void idf_host_cpu_wake(idf_host_task_t *task);
 //! The calling task.
 idf_host_task_t *idf_host_task_self(void);
 
+// Calls into ESP-IDF that block or take its locks, which a kernel thread must
+// not make: preempted while holding a FreeRTOS lock, it would keep the others
+// from it. A host task makes them instead.
+
+//! A call for a host task to make.
+struct idf_host_call {
+  //! Made on the host task.
+  void (*fn)(void *arg);
+  void *arg;
+  //! Called once @c fn returned, as the interrupt of IDF_LINE_CALL. Without it, the host sets
+  //! @c finished instead, for the caller to poll.
+  void (*done)(struct idf_host_call *call);
+  volatile uint32_t finished;
+  //! The host's.
+  struct idf_host_call *next;
+};
+
+//! The queue of calls to make one after another: each has its host task.
+#define IDF_HOST_CALL_QUEUE_IO      0U
+#define IDF_HOST_CALL_QUEUE_DISPLAY 1U
+#define IDF_HOST_CALL_QUEUES        2U
+
+//! Queues @p call, which must stay valid until done, on @p queue. Any context.
+void idf_host_call_submit(unsigned int queue, struct idf_host_call *call);
+
+//! Takes a call that is done, nullptr if none.
+struct idf_host_call *idf_host_call_take_done(void);
+
 // Miscellaneous.
 
 //! Microseconds since boot.

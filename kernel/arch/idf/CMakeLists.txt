@@ -3,6 +3,7 @@
 
 pbl_library_sources(
   arch.c
+  call.c
   irq.c
 )
 

@@ -337,7 +337,10 @@ static void prv_boot(void *arg) {
 }
 
 void pbl_idf_start(int (*entry)(void)) {
+  extern void pbl_idf_call_init(void);
+
   s_entry = entry;
+  pbl_idf_call_init();
   idf_host_irq_start(prv_dispatch);
   static idf_host_task_t *s_boot;
 

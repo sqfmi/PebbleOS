@@ -12,3 +12,4 @@
 #define IDF_LINE_ACCEL      4U
 #define IDF_LINE_POWER      5U
 #define IDF_LINE_VIBE       6U
+#define IDF_LINE_CALL       7U

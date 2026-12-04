@@ -26,6 +26,26 @@ config PBL_HOST_IRQ_TASK_STACK_SIZE
     int "Stack of the interrupt task, in bytes"
     default 6144
 
+config PBL_HOST_CALL_CORE
+    int "Core of the tasks making calls for the kernel"
+    range 0 1
+    default 0
+    help
+      Core of the tasks that make the calls into ESP-IDF kernel threads
+      cannot make, such as those of flash, I2C or SPI drivers.
+
+config PBL_HOST_CALL_IO_PRIO
+    int "Priority of the I/O call task"
+    default 10
+
+config PBL_HOST_CALL_DISPLAY_PRIO
+    int "Priority of the display call task"
+    default 8
+
+config PBL_HOST_CALL_STACK_SIZE
+    int "Stack of each call task, in bytes"
+    default 6144
+
 config PBL_HOST_CONSOLE_BUFFER_SIZE
     int "Console output buffer, in bytes"
     default 8192
