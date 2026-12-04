@@ -12,6 +12,8 @@ get_filename_component(pbl_base ${CMAKE_CURRENT_LIST_DIR}/../../../.. ABSOLUTE)
 
 # The application of PebbleOS to build: the watch firmware, or a sample.
 set(PBL_APP pebble CACHE STRING "PebbleOS application to build, relative to the PebbleOS tree")
+# More arguments to its configuration, such as -DCONFIG_RELEASE=y.
+set(PBL_CMAKE_ARGS "" CACHE STRING "Arguments to the PebbleOS application's configuration")
 # Its build needs a recent CMake and Python with the PebbleOS requirements.
 set(PBL_VENV ${pbl_base}/.venv CACHE PATH "Python environment of the PebbleOS build")
 find_program(PBL_CMAKE cmake HINTS ${PBL_VENV}/bin NO_DEFAULT_PATH)
@@ -38,6 +40,7 @@ ExternalProject_Add(pebbleos_fw
     -DCROSS_COMPILE=${cross_compile}
     -DPython3_EXECUTABLE=${PBL_VENV}/bin/python
     -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
+    ${PBL_CMAKE_ARGS}
   BUILD_COMMAND ${pbl_env} ${PBL_CMAKE} --build ${pbl_bin}
   BUILD_ALWAYS ON
   INSTALL_COMMAND ""
