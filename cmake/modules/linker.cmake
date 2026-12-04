@@ -69,8 +69,12 @@ endfunction()
 # Gathers the iterable section i_<tag> (PBL_ITERABLE_SECTION()) in flash, or
 # in .ramfunc with RAMFUNC when CONFIG_RAMFUNC is set, its entries sorted by
 # key, or in link order with UNSORTED.
+define_property(GLOBAL PROPERTY PBL_ITERABLE_SECTIONS
+  BRIEF_DOCS "Tags of the iterable sections, for links without the linker script")
+
 function(pbl_iterable_section tag)
   cmake_parse_arguments(ARG "UNSORTED;RAMFUNC" "" "" ${ARGN})
+  set_property(GLOBAL APPEND PROPERTY PBL_ITERABLE_SECTIONS ${tag})
   if(NOT PBL_LINKER_SCRIPT)
     return()
   endif()

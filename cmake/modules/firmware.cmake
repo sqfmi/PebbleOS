@@ -91,9 +91,66 @@ function(pbl_link_native)
   add_custom_target(pbl_firmware ALL DEPENDS ${artifacts})
 endfunction()
 
+# An ESP-IDF application links the firmware with its own linker script: the
+# firmware is a single relocatable object, pebbleos.o, which it links in, with
+# the system resources it flashes next to it. Each iterable section becomes a
+# read-only data section that carries its bounds, which ESP-IDF places in
+# flash as any other.
+function(pbl_link_idf)
+  get_property(object_libs GLOBAL PROPERTY PBL_OBJECT_LIBS)
+  get_property(static_libs GLOBAL PROPERTY PBL_STATIC_LIBS)
+  get_property(tags GLOBAL PROPERTY PBL_ITERABLE_SECTIONS)
+  list(REMOVE_DUPLICATES tags)
+
+  set(script ${PROJECT_BINARY_DIR}/linker/relocatable.ld)
+  set(content "SECTIONS\n{\n")
+  foreach(tag ${tags})
+    string(APPEND content
+      "  .rodata.pbl_i_${tag} : {\n"
+      "    __start_i_${tag} = .;\n"
+      "    KEEP(*(i_${tag}))\n"
+      "    __stop_i_${tag} = .;\n"
+      "  }\n")
+  endforeach()
+  string(APPEND content "}\n")
+  file(CONFIGURE OUTPUT ${script} CONTENT "${content}")
+
+  add_executable(pebbleos ${PBL_RESOURCE_SOURCES} ${PBL_FIRMWARE_SOURCES})
+  set_target_properties(pebbleos PROPERTIES
+    SUFFIX .o
+    RUNTIME_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}
+    LINK_DEPENDS ${script}
+  )
+  add_dependencies(pebbleos pbl_generated_headers)
+  foreach(lib ${object_libs})
+    target_sources(pebbleos PRIVATE $<TARGET_OBJECTS:${lib}>)
+  endforeach()
+  # The C library and the host's code come with the application.
+  target_link_libraries(pebbleos PRIVATE pbl_interface
+    -Wl,--start-group ${static_libs} -Wl,--end-group)
+  # The application garbage-collects the sections, as a whole.
+  target_link_options(pebbleos PRIVATE -r -nostdlib -Wl,--no-gc-sections -Wl,-T,${script})
+  # Only the entry point is for the application to see: none of the firmware's
+  # names may stand for, or take the place of, one of ESP-IDF's.
+  add_custom_command(TARGET pebbleos POST_BUILD
+    COMMAND ${CMAKE_OBJCOPY} --keep-global-symbol=idf_fw_start $<TARGET_FILE:pebbleos>
+    VERBATIM
+  )
+
+  set(artifacts pebbleos)
+  if(PBL_PBPACK)
+    list(APPEND artifacts ${PBL_PBPACK} ${PBL_LAYOUTS})
+  endif()
+  add_custom_target(pbl_firmware ALL DEPENDS ${artifacts})
+endfunction()
+
 function(pbl_link_firmware)
   if(NOT PBL_LINKER_SCRIPT)
-    pbl_link_native()
+    if(CONFIG_ARCH_IDF)
+      pbl_link_idf()
+    else()
+      pbl_link_native()
+    endif()
     return()
   endif()
 
