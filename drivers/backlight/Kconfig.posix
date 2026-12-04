@@ -4,6 +4,7 @@
 config BACKLIGHT_POSIX
     bool "POSIX"
     default y
-    depends on SOC_POSIX
+    depends on SOC_POSIX || SIM_STUBS
     help
-      Backlight of a native build, which does nothing.
+      Backlight of a native build, or of a board without one, which does
+      nothing.

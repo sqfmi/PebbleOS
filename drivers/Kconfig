@@ -3,6 +3,14 @@
 
 menu "Drivers"
 
+config SIM_STUBS
+    bool
+    help
+      The simulated drivers of hardware the board does not have stand in
+      for it, so that the firmware finds every device it expects: they do
+      nothing, or read back what their simulator API was given. Selected
+      by such a board.
+
 rsource "base/Kconfig"
 rsource "adc/Kconfig"
 rsource "als/Kconfig"
