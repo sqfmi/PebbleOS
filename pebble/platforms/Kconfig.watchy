@@ -1,0 +1,28 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+if PLATFORM_WATCHY
+
+config PLATFORM_NAME
+    default "watchy"
+
+config PLATFORM_DISPLAY_WIDTH
+    default 200
+
+config PLATFORM_DISPLAY_HEIGHT
+    default 200
+
+config PLATFORM_HEALTH
+    default y
+
+# RAM of an app and of its runtime. Apps are the firmware's own, as ARM
+# binaries do not run here, and the runtime holds a 1-bit framebuffer: both
+# smaller than Flint's, to fit the ESP32-S3's RAM.
+
+config APP_RAM_4X_SEGMENT_SIZE
+    default 49152
+
+config APP_RAM_4X_RUNTIME_SIZE
+    default 13312
+
+endif # PLATFORM_WATCHY

@@ -169,6 +169,7 @@ config RESOURCES_BOARD
     default "qemu_emery" if (BOARD_NATIVE || BOARD_QEMU_PEBBLE) && PLATFORM_EMERY
     default "qemu_flint" if (BOARD_NATIVE || BOARD_QEMU_PEBBLE) && PLATFORM_FLINT
     default "qemu_gabbro" if (BOARD_NATIVE || BOARD_QEMU_PEBBLE) && PLATFORM_GABBRO
+    default "asterix" if BOARD_WATCHY
 
 # The SDK platform, and what follows from it.
 rsource "Kconfig.platform"
