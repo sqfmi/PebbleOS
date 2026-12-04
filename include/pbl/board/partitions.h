@@ -7,7 +7,7 @@
 //! The partitions of the board's flash. A partition called X has PART_X for the partition
 //! functions, and PART_X_OFFSET and PART_X_SIZE for constant expressions. A board that does not
 //! have a partition does not define them. Boards with a devicetree take them from its
-//! fixed-partitions node, the others from a layout below.
+//! fixed-partitions node, the others from a layout below or their own.
 
 #include <pbl/drivers/flash/partition.h>
 
@@ -17,4 +17,6 @@
 #include "partitions_dual_slot.h"
 #elifdef CONFIG_BOARD_PARTITIONS_SINGLE_SLOT
 #include "partitions_single_slot.h"
+#elifdef CONFIG_BOARD_PARTITIONS_BOARD
+#include CONFIG_BOARD_PARTITIONS_HEADER
 #endif

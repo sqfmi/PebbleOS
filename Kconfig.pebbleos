@@ -157,6 +157,18 @@ config BOARD_PARTITIONS_SINGLE_SLOT
     help
       The board uses the flash partitions of include/pbl/board/partitions_single_slot.h.
 
+config BOARD_PARTITIONS_BOARD
+    bool
+    help
+      The board has a flash layout of its own, in boards/<board>/partitions.h.
+
+config BOARD_PARTITIONS_HEADER
+    string
+    default "$(BOARD)/partitions.h"
+    depends on BOARD_PARTITIONS_BOARD
+    help
+      Header of the board's own flash layout, relative to boards/.
+
 # Source the active board's Kconfig and its per-board defaults; kconfig.py
 # exports $(BOARD), $(BOARD_REVISION), $(BOARD_CORE), $(BOARD_VARIANT) and
 # $(BOARD_TARGET) from the --board argument.
