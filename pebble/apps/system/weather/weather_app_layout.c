@@ -16,11 +16,11 @@
 #include <shell/prefs.h>
 
 #define WEATHER_APP_LAYOUT_TOP_PADDING PBL_IF_RECT_ELSE(4, 0)
-// Small rect (flint/asterix, 144x168): the emery 200x228 grid does not fit.
+// Small rect (flint/asterix, 144x168; watchy, 200x200): the emery 200x228 grid does not fit.
 // The page keeps its masthead + hero temp but drops the condition-phrase row
 // and the UV box (the description's alert line still carries UV), and the
 // today:tomorrow split moves up so the footer keeps its full row.
-#define WEATHER_APP_LAYOUT_RECT_SMALL (!PBL_ROUND && PBL_DISPLAY_HEIGHT < 200)
+#define WEATHER_APP_LAYOUT_RECT_SMALL (!PBL_ROUND && PBL_DISPLAY_HEIGHT < 228)
 // Tall rect displays have a sidebar down the right edge in the day's condition colour, with the
 // today disc centred on its left edge. Round and small rect displays have none.
 #if PBL_RECT && !WEATHER_APP_LAYOUT_RECT_SMALL
@@ -287,7 +287,7 @@ static int s_sidebar_drawn_x = PBL_DISPLAY_WIDTH;
 #define weather_type_get_icon_res_tiny  weather_type_icon_tiny_resource
 #define weather_type_get_icon_res_today weather_type_icon_small_resource
 
-#if PBL_DISPLAY_HEIGHT >= 200
+#if !WEATHER_APP_LAYOUT_RECT_SMALL
 static const GSize s_today_icon_size = {PBL_IF_ROUND_ELSE(75, 50), PBL_IF_ROUND_ELSE(75, 50)};
 #else
 static const GSize s_today_icon_size = {25, 25};
