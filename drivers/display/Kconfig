@@ -22,6 +22,7 @@ rsource "Kconfig.stm32_ltdc"
 rsource "Kconfig.sharp_memory"
 rsource "Kconfig.qemu"
 rsource "Kconfig.sdl"
+rsource "Kconfig.idf"
 
 config DISPLAY_SHELL
     bool "Shell commands"

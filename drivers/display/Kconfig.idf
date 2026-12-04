@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config DISPLAY_IDF
+    bool "ESP-IDF board panel"
+    default y
+    depends on SOC_FAMILY_ESP
+    help
+      Monochrome panel of an ESP-IDF application board, driven by the
+      board's ESP-IDF component on a host task.
+
+if DISPLAY_IDF
+
+config DISPLAY_IDF_WIDTH
+    int "Width"
+    default 200
+    help
+      Width of the panel, in pixels, a multiple of 8.
+
+config DISPLAY_IDF_HEIGHT
+    int "Height"
+    default 200
+    help
+      Height of the panel, in pixels.
+
+endif # DISPLAY_IDF
