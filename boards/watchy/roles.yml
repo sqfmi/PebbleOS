@@ -10,3 +10,37 @@ system_clocksource:
 system_clockevent:
   symbol: IDF_CLOCKEVENT
   include: pbl/drivers/timer/idf.h
+accel:
+  symbol: IDF_ACCEL
+  include: pbl/drivers/sensor/accel/idf.h
+charger:
+  symbol: IDF_CHARGER
+  include: pbl/drivers/power/charger/idf.h
+display:
+  symbol: IDF_DISPLAY
+  include: pbl/drivers/display/idf.h
+flash:
+  symbol: IDF_FLASH
+  include: pbl/drivers/flash/idf.h
+rng:
+  symbol: IDF_RNG
+  include: pbl/drivers/rng/idf.h
+rtc:
+  symbol: IDF_RTC
+  include: pbl/drivers/rtc/idf.h
+vibe:
+  symbol: IDF_VIBE
+  include: pbl/drivers/vibe/idf.h
+# Hardware the Watchy does not have: stubs.
+als:
+  symbol: SIM_ALS
+  include: pbl/drivers/als/sim.h
+backlight:
+  symbol: POSIX_BACKLIGHT
+  include: pbl/drivers/backlight/posix.h
+die_temp:
+  symbol: SIM_TEMP
+  include: pbl/drivers/sensor/sim.h
+mic:
+  symbol: SIM_MIC
+  include: pbl/drivers/audio/sim.h

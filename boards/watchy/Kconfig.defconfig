@@ -3,4 +3,8 @@
 
 if BOARD_WATCHY
 
+# The "pebble" partition of the ESP-IDF partition table.
+config FLASH_IDF_SIZE
+    default 0x4f0000
+
 endif # BOARD_WATCHY

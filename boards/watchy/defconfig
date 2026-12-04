@@ -7,3 +7,7 @@ CONFIG_LIBC_HOST=y
 CONFIG_UART=y
 
 CONFIG_LOG_HASHED=n
+
+# Leaves ESP-IDF's heap the stacks of the kernel threads and the display's
+# buffers, in the 512 KiB of SRAM without PSRAM.
+CONFIG_SOC_ESP_KERNEL_HEAP_SIZE=81920

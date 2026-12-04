@@ -1,0 +1,59 @@
+/* SPDX-FileCopyrightText: 2026 Core Devices LLC */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+#pragma once
+
+#include <pbl/util/units.h>
+
+// The firmware's flash is the "pebble" data partition of the ESP-IDF partition
+// table, boards/watchy/idf/partitions.csv: offsets are within it. The code
+// runs from ESP-IDF's application partition, and updates through it.
+
+#define PART_SYSTEM_RESOURCES_BANK_0_OFFSET 0x000000
+#define PART_SYSTEM_RESOURCES_BANK_0_SIZE   PBL_KIB(1536)
+#define PART_SYSTEM_RESOURCES_BANK_0        PBL_FLASH_PARTITION(PART_SYSTEM_RESOURCES_BANK_0)
+
+#define PART_SYSTEM_RESOURCES_BANK_1_OFFSET 0x180000
+#define PART_SYSTEM_RESOURCES_BANK_1_SIZE   PBL_KIB(1536)
+#define PART_SYSTEM_RESOURCES_BANK_1        PBL_FLASH_PARTITION(PART_SYSTEM_RESOURCES_BANK_1)
+
+#define PART_FILESYSTEM_OFFSET 0x300000
+#define PART_FILESYSTEM_SIZE   PBL_KIB(1664)
+#define PART_FILESYSTEM        PBL_FLASH_PARTITION(PART_FILESYSTEM)
+
+#define PART_DEBUG_DB_OFFSET 0x4a0000
+#define PART_DEBUG_DB_SIZE   PBL_KIB(128)
+#define PART_DEBUG_DB        PBL_FLASH_PARTITION(PART_DEBUG_DB)
+
+// No recovery firmware, nor firmware updates through the firmware yet: room
+// for what refers to them.
+#define PART_SAFE_FIRMWARE_OFFSET 0x4c0000
+#define PART_SAFE_FIRMWARE_SIZE   PBL_KIB(64)
+#define PART_SAFE_FIRMWARE        PBL_FLASH_PARTITION(PART_SAFE_FIRMWARE)
+
+#define PART_SCRATCH_OFFSET 0x4d0000
+#define PART_SCRATCH_SIZE   PBL_KIB(64)
+#define PART_SCRATCH        PBL_FLASH_PARTITION(PART_SCRATCH)
+
+#define PART_MFG_RESULTS_OFFSET 0x4eb000
+#define PART_MFG_RESULTS_SIZE   PBL_KIB(4)
+#define PART_MFG_RESULTS        PBL_FLASH_PARTITION(PART_MFG_RESULTS)
+
+#define PART_MFG_BATTERY_STATE_OFFSET 0x4ec000
+#define PART_MFG_BATTERY_STATE_SIZE   PBL_KIB(4)
+#define PART_MFG_BATTERY_STATE        PBL_FLASH_PARTITION(PART_MFG_BATTERY_STATE)
+
+#define PART_TZINFO_OFFSET 0x4ed000
+#define PART_TZINFO_SIZE   PBL_KIB(4)
+#define PART_TZINFO        PBL_FLASH_PARTITION(PART_TZINFO)
+
+#define PART_MFG_INFO_OFFSET 0x4ee000
+#define PART_MFG_INFO_SIZE   PBL_KIB(4)
+#define PART_MFG_INFO        PBL_FLASH_PARTITION(PART_MFG_INFO)
+
+#define PART_SHARED_PRF_STORAGE_OFFSET 0x4ef000
+#define PART_SHARED_PRF_STORAGE_SIZE   PBL_KIB(4)
+#define PART_SHARED_PRF_STORAGE        PBL_FLASH_PARTITION(PART_SHARED_PRF_STORAGE)
+
+// The size of the "pebble" partition.
+#define WATCHY_FLASH_SIZE 0x4f0000

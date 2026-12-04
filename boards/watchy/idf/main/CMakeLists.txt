@@ -24,10 +24,13 @@ string(REGEX REPLACE "gcc$" "" cross_compile ${CMAKE_C_COMPILER})
 string(MAKE_C_IDENTIFIER ${PBL_APP} pbl_app_id)
 set(pbl_bin ${CMAKE_BINARY_DIR}/pebbleos/${pbl_app_id})
 
+# The build runs the environment's tools, such as nanopb_generator.
+set(pbl_env ${CMAKE_COMMAND} -E env "PATH=${PBL_VENV}/bin:$ENV{PATH}")
+
 ExternalProject_Add(pebbleos_fw
   SOURCE_DIR ${pbl_base}/${PBL_APP}
   BINARY_DIR ${pbl_bin}
-  CMAKE_COMMAND ${PBL_CMAKE}
+  CMAKE_COMMAND ${pbl_env} ${PBL_CMAKE}
   CMAKE_GENERATOR Ninja
   CMAKE_ARGS
     -DBOARD=watchy
@@ -35,12 +38,20 @@ ExternalProject_Add(pebbleos_fw
     -DCROSS_COMPILE=${cross_compile}
     -DPython3_EXECUTABLE=${PBL_VENV}/bin/python
     -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
-  BUILD_COMMAND ${PBL_CMAKE} --build ${pbl_bin}
+  BUILD_COMMAND ${pbl_env} ${PBL_CMAKE} --build ${pbl_bin}
   BUILD_ALWAYS ON
   INSTALL_COMMAND ""
-  BUILD_BYPRODUCTS ${pbl_bin}/pebbleos.o
+  BUILD_BYPRODUCTS ${pbl_bin}/pebbleos.o ${pbl_bin}/system_resources.pbpack
   USES_TERMINAL_BUILD ON
 )
 
 add_dependencies(${COMPONENT_LIB} pebbleos_fw)
 target_link_libraries(${COMPONENT_LIB} INTERFACE ${pbl_bin}/pebbleos.o)
+
+# The watch firmware's resources, in their first bank: the start of the
+# partition its flash is (see boards/watchy/partitions.h).
+if(PBL_APP STREQUAL "pebble")
+  partition_table_get_partition_info(pebble_offset "--partition-name pebble" "offset")
+  esptool_py_flash_target_image(flash pebble_resources ${pebble_offset}
+                                ${pbl_bin}/system_resources.pbpack)
+endif()
