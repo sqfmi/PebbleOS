@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+console_uart:
+  symbol: IDF_CONSOLE_UART
+  include: pbl/drivers/uart/idf.h
+system_clocksource:
+  symbol: IDF_CLOCKSOURCE
+  include: pbl/drivers/timer/idf.h
+system_clockevent:
+  symbol: IDF_CLOCKEVENT
+  include: pbl/drivers/timer/idf.h

@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_WATCHY
+    bool
+    default y
+    help
+      SQFMI Watchy v3: ESP32-S3 with 8 MiB of flash, a 1.54" 200x200
+      e-paper display, four buttons, a vibration motor and a BMA423
+      accelerometer.

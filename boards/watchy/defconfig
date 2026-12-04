@@ -1,0 +1,9 @@
+# watchy board configuration
+
+CONFIG_SOC_ESP32S3=y
+
+CONFIG_LIBC_HOST=y
+
+CONFIG_UART=y
+
+CONFIG_LOG_HASHED=n
