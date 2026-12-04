@@ -46,6 +46,12 @@ config PBL_HOST_CALL_STACK_SIZE
     int "Stack of each call task, in bytes"
     default 6144
 
+config PBL_HOST_FLASH_PARTITION
+    string "Partition of the firmware's flash"
+    default "pebble"
+    help
+      Label of the data partition the firmware's flash driver uses.
+
 config PBL_HOST_CONSOLE_BUFFER_SIZE
     int "Console output buffer, in bytes"
     default 8192

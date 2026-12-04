@@ -11,13 +11,14 @@ idf_component_register(
   SRCS
     call.c
     console.c
+    flash.c
     host.c
     idf_host.c
     timer.c
   INCLUDE_DIRS
     include
     ${pbl_base}/kernel/arch/idf/include
-  REQUIRES esp_timer esp_system freertos
+  REQUIRES esp_partition esp_system esp_timer freertos
   # The firmware, linked in after, calls into every file.
   WHOLE_ARCHIVE
 )

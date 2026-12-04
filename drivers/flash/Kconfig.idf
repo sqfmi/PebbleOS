@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config FLASH_IDF
+    bool "ESP-IDF partition"
+    default y
+    depends on SOC_FAMILY_ESP
+    help
+      Flash of an ESP-IDF application: a data partition of its partition
+      table, read through the cache and written by a host task.
+
+config FLASH_IDF_SIZE
+    hex "Size of the partition"
+    default 0x400000
+    depends on FLASH_IDF
+    help
+      Size of the flash the firmware sees, at most the partition's.
