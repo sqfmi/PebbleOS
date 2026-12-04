@@ -32,7 +32,12 @@
 #define PBL_BSWAP32_IMPL(x)             __builtin_bswap32(x)
 #define PBL_BSWAP64_IMPL(x)             __builtin_bswap64(x)
 
+// Targets without AddressSanitizer warn of the attribute.
+#ifdef CONFIG_ASAN
 #define PBL_NO_SANITIZE_ADDRESS_IMPL __attribute__((__no_sanitize_address__))
+#else
+#define PBL_NO_SANITIZE_ADDRESS_IMPL
+#endif
 
 #ifdef __EMSCRIPTEN__
 // WebAssembly has no return address to read; Emscripten's emulation walks
