@@ -19,3 +19,6 @@ void idf_fw_start(void) {
   extern int pbl_app_main(void);
   pbl_idf_start(pbl_app_main);
 }
+
+// Third-party apps are ARM binaries, which an ESP32 cannot run.
+const void *const g_pbl_system_tbl[] = {0};
