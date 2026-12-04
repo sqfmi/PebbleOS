@@ -33,7 +33,60 @@ int _write(int fd, const void *data, size_t len) {
 }
 #endif
 
-#ifdef CONFIG_LIBC_HOST
+#ifdef CONFIG_ARCH_IDF
+// ESP-IDF's stdio takes locks a preempted kernel thread could hold: the firmware's own printf()
+// and friends, which only it sees, write to the console instead.
+#include <stdarg.h>
+#include <string.h>
+
+int vprintf(const char *fmt, va_list ap) {
+  char buf[256];
+  int n = vsnprintf(buf, sizeof(buf), fmt, ap);
+
+  if (n > 0) {
+    pbl_console__write_text(buf, (size_t)n < sizeof(buf) ? (size_t)n : sizeof(buf) - 1U);
+  }
+
+  return n;
+}
+
+int printf(const char *fmt, ...) {
+  va_list ap;
+
+  va_start(ap, fmt);
+  int n = vprintf(fmt, ap);
+  va_end(ap);
+
+  return n;
+}
+
+int fprintf(FILE *file, const char *fmt, ...) {
+  va_list ap;
+
+  (void)file;
+  va_start(ap, fmt);
+  int n = vprintf(fmt, ap);
+  va_end(ap);
+
+  return n;
+}
+
+int puts(const char *s) {
+  pbl_console__write_text(s, strlen(s));
+  pbl_console__write_text("\n", 1U);
+
+  return 0;
+}
+
+#undef putchar
+int putchar(int c) {
+  char ch = (char)c;
+
+  pbl_console__write_text(&ch, 1U);
+
+  return (unsigned char)ch;
+}
+#elif defined(CONFIG_LIBC_HOST)
 // The native console is the process's standard output. Going through the console instead could
 // switch threads under the host's stdio lock.
 __attribute__((constructor)) static void prv_stdout_init(void) {
