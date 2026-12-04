@@ -15,8 +15,8 @@
 #include <stm32f4xx.h>
 #endif
 
-#if defined(CONFIG_QEMU) || defined(CONFIG_SOC_POSIX)
-// Provided by the QEMU RTC driver
+#if defined(CONFIG_QEMU) || defined(CONFIG_SOC_POSIX) || defined(CONFIG_SOC_FAMILY_ESP)
+// Provided by the RTC driver
 extern void RTC_WriteBackupRegister(uint32_t reg_id, uint32_t value);
 extern uint32_t RTC_ReadBackupRegister(uint32_t reg_id);
 #endif
