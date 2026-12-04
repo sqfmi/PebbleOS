@@ -3,6 +3,7 @@
 
 menu "Accelerometers"
 
+rsource "Kconfig.idf"
 rsource "Kconfig.lis2dw12"
 rsource "Kconfig.sim"
 

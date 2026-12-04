@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config SENSOR_ACCEL_IDF
+    bool "ESP-IDF board accelerometer"
+    default y
+    depends on SOC_FAMILY_ESP
+    depends on SENSOR
+    help
+      Accelerometer of an ESP-IDF application board, read by the board's
+      ESP-IDF component.
+
+config SENSOR_ACCEL_IDF_BATCH_MAX
+    int "Most frames in a batch"
+    default 64
+    depends on SENSOR_ACCEL_IDF
+    help
+      Size of the batch buffers, in frames. A stream is polled at least
+      once every half this many frames.
