@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config UART_IDF
+    bool "ESP-IDF console"
+    default y
+    depends on SOC_FAMILY_ESP
+    help
+      Serial port on the console of ESP-IDF.
