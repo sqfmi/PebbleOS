@@ -19,7 +19,7 @@ idf_component_register(
   INCLUDE_DIRS
     include
     ${pbl_base}/kernel/arch/idf/include
-  REQUIRES esp_partition esp_system esp_timer freertos
+  REQUIRES esp_hw_support esp_partition esp_system esp_timer freertos
   # The firmware, linked in after, calls into every file.
   WHOLE_ARCHIVE
 )

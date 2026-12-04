@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config RTC_IDF
+    bool "ESP-IDF RTC"
+    default y
+    depends on SOC_FAMILY_ESP
+    help
+      The RTC timer of the ESP32, which counts across resets and deep
+      sleep, and the time it was set to, kept in RTC memory.
