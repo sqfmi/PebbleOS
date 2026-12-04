@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 Core Devices LLC
+# SPDX-License-Identifier: Apache-2.0
+
+config CHARGER_IDF
+    bool "ESP-IDF board charger"
+    default y
+    depends on SOC_FAMILY_ESP
+    help
+      Charger of an ESP-IDF application board, with the battery voltage
+      measured by the board's ESP-IDF component.
