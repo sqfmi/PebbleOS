@@ -48,6 +48,22 @@ if(CONFIG_ARCH_POSIX)
   if(pbl_sanitize_flags)
     pbl_host_compile_options(${pbl_sanitize_flags})
   endif()
+elseif(CONFIG_ARCH_IDF)
+  # The flags ESP-IDF builds its own code with, that the two may be linked
+  # together, and enums as small as the ARM EABI makes them, for the struct
+  # layouts the firmware shares with apps and stores.
+  set(pbl_arch_flags
+    -mlongcalls
+    -fno-common
+    -fno-strict-aliasing
+    -fshort-enums
+    -fstrict-volatile-bitfields
+    -ffunction-sections
+    -fdata-sections
+    -fno-builtin-memcpy
+    -fno-builtin-memset
+    -fno-builtin-bzero
+  )
 else()
   set(pbl_arch_flags
     -fvar-tracking-assignments

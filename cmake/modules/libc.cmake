@@ -172,6 +172,11 @@ elseif(CONFIG_LIBC_HOST)
   set(PBL_LIBC_LINK_FLAGS "")
   set(PBL_LIBC_LIBS m)
   pbl_libc_add_flags(${pbl_default_source_define})
+  # ESP-IDF builds with the picolibc of its toolchain, time_t of 64 bits. Its
+  # specs bring a linker script too: ESP-IDF links instead.
+  if(CONFIG_ARCH_IDF)
+    add_compile_options(-specs=picolibc.specs)
+  endif()
   # What --wrap does on the target: the firmware allocates from its own
   # heaps. Only the firmware libraries are renamed (through pbl_interface),
   # not the host side nor the host libraries.
