@@ -1,0 +1,32 @@
+menu "Watchy"
+
+config WATCHY_QEMU
+    bool "For Espressif's QEMU"
+    help
+      Peripherals QEMU does not have: the display keeps its frame in
+      memory, the other peripherals stand still.
+
+config WATCHY_DISPLAY_TASK_PRIO
+    int "Display task priority"
+    default 7
+    depends on !WATCHY_QEMU
+    help
+      Priority of the task that scans the panel.
+
+config WATCHY_DISPLAY_FULL_REFRESH_SCANS
+    int "Scans between full refreshes"
+    default 1000
+    depends on !WATCHY_QEMU
+    help
+      Fast scans leave the panel ghosting: past this many, the next
+      frame is shown by a full refresh, which cleans it, and flashes.
+      A change of the whole image takes 9 scans.
+
+config WATCHY_CHARGE_STATUS_MV
+    int "Charging below, in mV"
+    default 1000
+    depends on !WATCHY_QEMU
+    help
+      Charge status output voltage under which the battery charges.
+
+endmenu

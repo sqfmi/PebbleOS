@@ -2,3 +2,4 @@
 #   idf.py -B build-qemu -D SDKCONFIG=build-qemu/sdkconfig \
 #     -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.qemu" qemu monitor
 CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_WATCHY_QEMU=y

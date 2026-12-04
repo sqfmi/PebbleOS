@@ -3,7 +3,7 @@
 
 idf_component_register(
   SRCS main.c
-  REQUIRES pebbleos_host
+  REQUIRES pebbleos_host watchy
 )
 
 include(ExternalProject)
