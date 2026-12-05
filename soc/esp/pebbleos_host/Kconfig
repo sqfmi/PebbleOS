@@ -52,6 +52,15 @@ config PBL_HOST_FLASH_PARTITION
     help
       Label of the data partition the firmware's flash driver uses.
 
+config PBL_HOST_FLASH_MMAP
+    bool "Read the firmware's flash through the flash cache"
+    default y
+    help
+      Map the partition, for reads as fast as memory ones. Without it,
+      each read is a call to the SPI flash driver on a host task.
+      Espressif's QEMU does not update the mapped view of what is
+      written, so its builds turn this off.
+
 config PBL_HOST_CONSOLE_BUFFER_SIZE
     int "Console output buffer, in bytes"
     default 8192

@@ -23,23 +23,33 @@ static const struct pbl_flash_geometry s_geometry = {
   .subsector_erase_ms = 45U,
 };
 
+static bool s_ready;
 static const uint8_t *s_map;
 
 struct prv_op {
   uint32_t addr;
-  const void *buf;
+  void *buf;
   size_t len;
   int ret;
 };
 
-static void prv_map(void *arg) {
+static void prv_init_fn(void *arg) {
+  int *ret = arg;
   uint32_t size = 0U;
+  const void *map = nullptr;
 
-  s_map = pbl_flash_idf__bottom_map(&size);
-  if (s_map != nullptr && size < CONFIG_FLASH_IDF_SIZE) {
+  *ret = pbl_flash_idf__bottom_init(&size, &map);
+  if (*ret == 0 && size < CONFIG_FLASH_IDF_SIZE) {
     PBL_LOG_ERR("partition of %" PRIu32 " bytes, smaller than the flash", size);
-    s_map = nullptr;
+    *ret = -ENODEV;
   }
+  s_map = map;
+}
+
+static void prv_read_fn(void *arg) {
+  struct prv_op *op = arg;
+
+  op->ret = pbl_flash_idf__bottom_read(op->addr, op->buf, op->len);
 }
 
 static void prv_write_fn(void *arg) {
@@ -55,21 +65,31 @@ static void prv_erase_fn(void *arg) {
 }
 
 static int prv_init(const struct pbl_flash *flash) {
-  if (s_map == nullptr) {
-    pbl_idf_call(IDF_HOST_CALL_QUEUE_IO, prv_map, nullptr);
+  int ret = 0;
+
+  if (!s_ready) {
+    pbl_idf_call(IDF_HOST_CALL_QUEUE_IO, prv_init_fn, &ret);
+    s_ready = ret == 0;
   }
 
-  return (s_map != nullptr) ? 0 : -ENODEV;
+  return ret;
 }
 
 static int prv_read(const struct pbl_flash *flash, uint32_t addr, void *buf, size_t len) {
-  memcpy(buf, &s_map[addr], len);
+  if (s_map != nullptr) {
+    memcpy(buf, &s_map[addr], len);
+    return 0;
+  }
 
-  return 0;
+  struct prv_op op = {.addr = addr, .buf = buf, .len = len};
+
+  pbl_idf_call(IDF_HOST_CALL_QUEUE_IO, prv_read_fn, &op);
+
+  return op.ret;
 }
 
 static int prv_write(const struct pbl_flash *flash, uint32_t addr, const void *buf, size_t len) {
-  struct prv_op op = {.addr = addr, .buf = buf, .len = len};
+  struct prv_op op = {.addr = addr, .buf = (void *)buf, .len = len};
 
   pbl_idf_call(IDF_HOST_CALL_QUEUE_IO, prv_write_fn, &op);
 

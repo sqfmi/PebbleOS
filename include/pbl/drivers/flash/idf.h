@@ -14,17 +14,20 @@
  * @brief @ref drivers_flash driver for an ESP-IDF application: a data partition of its partition
  * table.
  *
- * The partition is mapped through the flash cache, which reads go through; writes and erases are
- * made by a host task, as ESP-IDF's flash driver blocks and takes locks.
+ * Reads go through the flash cache, where the host maps the partition, and through a host task
+ * where it does not; writes and erases are made by a host task, as ESP-IDF's flash driver blocks
+ * and takes locks.
  * @{
  */
 
 /** @cond INTERNAL_HIDDEN */
 extern const struct pbl_flash pbl_flash_idf;
 
-//! Bottom half. Maps the partition, returning its address and size, or nullptr.
-const void *pbl_flash_idf__bottom_map(uint32_t *size);
+//! Bottom half, made on a host task. Finds the partition, setting its @p size and the address
+//! it is mapped at, nullptr if it is not. Returns 0 or a negative errno.
+int pbl_flash_idf__bottom_init(uint32_t *size, const void **map);
 //! Bottom half, made on a host task. Return 0 or a negative errno.
+int pbl_flash_idf__bottom_read(uint32_t addr, void *buf, size_t len);
 int pbl_flash_idf__bottom_write(uint32_t addr, const void *buf, size_t len);
 int pbl_flash_idf__bottom_erase(uint32_t addr, uint32_t size);
 /** @endcond */
