@@ -315,7 +315,8 @@ static bool prv_app_start(const PebbleProcessMd *app_md, const void *args,
   // The stack guard is counted as part of the app segment size...
   const size_t stack_guard_size = prv_get_stack_guard_size(app_md);
   // ...and the smaller one is carved out of the stack, so all apps keep the same usable size.
-  const size_t stack_size = prv_get_app_stack_size(app_md) - CONFIG_KERNEL_USER_STACK_GUARD_SIZE;
+  const size_t stack_size =
+      PBL_THREAD_STACK_SIZE(prv_get_app_stack_size(app_md)) - CONFIG_KERNEL_USER_STACK_GUARD_SIZE;
 
   MemorySegment app_ram = prv_get_app_ram_segment();
 

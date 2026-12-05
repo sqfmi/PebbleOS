@@ -169,16 +169,26 @@ struct pbl_thread {
 };
 
 /**
+ * @brief Stack, in bytes, of a thread that asks for @p size bytes: more where the arch's frames
+ * take more than the ARM the sizes are for.
+ */
+#ifdef ARCH_THREAD_STACK_SIZE
+#define PBL_THREAD_STACK_SIZE(size) ARCH_THREAD_STACK_SIZE(size)
+#else
+#define PBL_THREAD_STACK_SIZE(size) (size)
+#endif
+
+/**
  * @brief Define a thread stack, with room for its guard.
  *
  * Expands to a @c static array. Pass it and its @c sizeof to pbl_thread_create() through
  * @ref pbl_thread_attr.
  *
  * @param name Name of the stack array.
- * @param size Usable stack size in bytes.
+ * @param size Usable stack size in bytes, before PBL_THREAD_STACK_SIZE().
  */
-#define PBL_THREAD_STACK_DEFINE(name, size)                                 \
-  static uint8_t name[(size) + CONFIG_KERNEL_STACK_GUARD_SIZE] PBL_ALIGNED( \
+#define PBL_THREAD_STACK_DEFINE(name, size)                                                      \
+  static uint8_t name[PBL_THREAD_STACK_SIZE(size) + CONFIG_KERNEL_STACK_GUARD_SIZE] PBL_ALIGNED( \
       CONFIG_KERNEL_STACK_ALIGN)
 
 /**

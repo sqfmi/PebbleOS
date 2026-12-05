@@ -20,12 +20,13 @@
 //! A FreeRTOS task, opaque to the firmware.
 typedef struct idf_host_task idf_host_task_t;
 
-//! Creates and starts a task on the kernel's core, running @p entry(@p arg) on a stack of
-//! @p stack_size bytes. @p task is set before the task can run. @return false if out of memory.
-bool idf_host_task_create(idf_host_task_t **task, const char *name, size_t stack_size,
+//! Creates and starts a task on the kernel's core, running @p entry(@p arg) on the @p stack_size
+//! bytes at @p stack, which must outlive the task, or on as many the host allocates if @p stack is
+//! nullptr. @p task is set before the task can run. @return false if out of memory.
+bool idf_host_task_create(idf_host_task_t **task, const char *name, void *stack, size_t stack_size,
                           void (*entry)(void *), void *arg);
 
-//! Deletes a task that is not the calling one.
+//! Deletes a task that is not the calling one and is not running.
 void idf_host_task_delete(idf_host_task_t *task);
 
 //! Raises the calling task above the other kernel tasks, so that a task it wakes does not run
@@ -48,7 +49,8 @@ void idf_host_task_suspend(idf_host_task_t *task);
 //! Lets a task stopped by idf_host_task_suspend() go on.
 void idf_host_task_resume(idf_host_task_t *task);
 
-//! Stops the calling task for good; another task deletes it.
+//! Stops the calling task for good; the next task created or deleted deletes it. Its stack is
+//! free for reuse once another kernel task runs.
 [[noreturn]] void idf_host_task_halt(void);
 
 // Interrupts. Host bottoms raise lines from any context, ISRs included; the

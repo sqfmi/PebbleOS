@@ -17,10 +17,11 @@ config PLATFORM_HEALTH
 
 # RAM of an app and of its runtime. Apps are the firmware's own, as ARM
 # binaries do not run here, and the runtime holds a 1-bit framebuffer: both
-# smaller than Flint's, to fit the ESP32-S3's RAM.
+# smaller than Flint's, to fit the ESP32-S3's RAM. The segment holds the
+# app's stack, which the ESP-IDF arch makes 6 KiB larger than on ARM.
 
 config APP_RAM_4X_SEGMENT_SIZE
-    default 49152
+    default 55296
 
 config APP_RAM_4X_RUNTIME_SIZE
     default 13312

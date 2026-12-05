@@ -39,15 +39,72 @@ static TaskHandle_t s_irq_task;
 static void (*s_dispatch)(void);
 static _Atomic uint32_t s_pending;
 
-bool idf_host_task_create(idf_host_task_t **task, const char *name, size_t stack_size,
+// A kernel task, its TCB first: its handle is its address.
+struct host_task {
+  StaticTask_t tcb;
+  // The stack, where the host allocated it.
+  void *own_stack;
+  struct host_task *next;
+};
+
+static portMUX_TYPE s_zombie_lock = portMUX_INITIALIZER_UNLOCKED;
+// Tasks that halted: suspended, for another task to delete.
+static struct host_task *s_zombies;
+
+static void prv_task_free(struct host_task *t) {
+  // Not running, so deleted at once: FreeRTOS is done with its memory.
+  vTaskDelete((TaskHandle_t)&t->tcb);
+  heap_caps_free(t->own_stack);
+  heap_caps_free(t);
+}
+
+// Deletes the tasks that halted and have stopped running.
+static void prv_reap(void) {
+  taskENTER_CRITICAL(&s_zombie_lock);
+  struct host_task *list = s_zombies;
+  s_zombies = NULL;
+  taskEXIT_CRITICAL(&s_zombie_lock);
+
+  while (list != NULL) {
+    struct host_task *t = list;
+    list = t->next;
+    if (eTaskGetState((TaskHandle_t)&t->tcb) == eSuspended) {
+      prv_task_free(t);
+    } else {
+      taskENTER_CRITICAL(&s_zombie_lock);
+      t->next = s_zombies;
+      s_zombies = t;
+      taskEXIT_CRITICAL(&s_zombie_lock);
+    }
+  }
+}
+
+bool idf_host_task_create(idf_host_task_t **task, const char *name, void *stack, size_t stack_size,
                           void (*entry)(void *), void *arg) {
-  // FreeRTOS sets the handle before the task is made ready.
-  return xTaskCreatePinnedToCore(entry, name, stack_size, arg, KERNEL_TASK_PRIO,
-                                 (TaskHandle_t *)task, KERNEL_CORE) == pdPASS;
+  prv_reap();
+
+  struct host_task *t = heap_caps_calloc(1, sizeof(*t), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  if (t == NULL) {
+    return false;
+  }
+  if (stack == NULL) {
+    stack = t->own_stack = heap_caps_malloc(stack_size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+    if (stack == NULL) {
+      heap_caps_free(t);
+      return false;
+    }
+  }
+
+  // Set before the task can run.
+  *task = (idf_host_task_t *)&t->tcb;
+  (void)xTaskCreateStaticPinnedToCore(entry, name, stack_size, arg, KERNEL_TASK_PRIO, stack,
+                                      &t->tcb, KERNEL_CORE);
+  return true;
 }
 
 void idf_host_task_delete(idf_host_task_t *task) {
-  vTaskDelete((TaskHandle_t)task);
+  prv_reap();
+  prv_task_free((struct host_task *)task);
 }
 
 void idf_host_task_boost(void) {
@@ -75,7 +132,14 @@ void idf_host_task_resume(idf_host_task_t *task) {
 }
 
 void idf_host_task_halt(void) {
-  vTaskDelete(NULL);
+  struct host_task *t = (struct host_task *)xTaskGetCurrentTaskHandle();
+
+  // Its memory may be in use until it stops, so the next task created or deleted frees it.
+  taskENTER_CRITICAL(&s_zombie_lock);
+  t->next = s_zombies;
+  s_zombies = t;
+  taskEXIT_CRITICAL(&s_zombie_lock);
+  vTaskSuspend(NULL);
   for (;;) {
   }
 }

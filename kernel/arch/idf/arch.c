@@ -24,6 +24,7 @@ struct idf_thread {
   void (*entry)(void *);
   void *arg;
   char name[16];
+  void *stack;
   size_t stack_size;
   // Not started yet: the switch to it creates its task.
   bool started;
@@ -86,7 +87,8 @@ static void prv_task_main(void *arg);
 static void prv_wake(struct idf_thread *it) {
   if (!it->started) {
     it->started = true;
-    PBL_ASSERTN(idf_host_task_create(&it->task, it->name, it->stack_size, prv_task_main, it));
+    PBL_ASSERTN(
+        idf_host_task_create(&it->task, it->name, it->stack, it->stack_size, prv_task_main, it));
   } else if (it->preempted) {
     it->preempted = false;
     idf_host_task_resume(it->task);
@@ -196,8 +198,9 @@ void arch_thread_init(struct pbl_thread *t, void (*entry)(void *), void *arg) {
   it->entry = entry;
   it->arg = arg;
   strncpy(it->name, t->name, sizeof(it->name) - 1);
-  // Xtensa frames and the task context take more stack than the ARM the sizes are for.
-  it->stack_size = t->stack_size * 2U + CONFIG_ARCH_IDF_STACK_EXTRA;
+  // Sized with ARCH_THREAD_STACK_SIZE().
+  it->stack = t->stack;
+  it->stack_size = t->stack_size;
   t->backend.arch.it = it;
 }
 
@@ -344,6 +347,6 @@ void pbl_idf_start(int (*entry)(void)) {
   idf_host_irq_start(prv_dispatch);
   static idf_host_task_t *s_boot;
 
-  PBL_ASSERTN(
-      idf_host_task_create(&s_boot, "boot", CONFIG_ARCH_IDF_BOOT_STACK_SIZE, prv_boot, nullptr));
+  PBL_ASSERTN(idf_host_task_create(&s_boot, "boot", nullptr, CONFIG_ARCH_IDF_BOOT_STACK_SIZE,
+                                   prv_boot, nullptr));
 }
