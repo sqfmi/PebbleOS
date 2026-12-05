@@ -16,3 +16,16 @@ CONFIG_FREERTOS_HZ=1000
 
 # The kernel's core may stay busy drawing; ESP-IDF's idle task there is not watched.
 CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU1=n
+
+# Bluetooth LE: ESP-IDF's controller, under the firmware's own NimBLE host.
+CONFIG_BT_ENABLED=y
+CONFIG_BT_CONTROLLER_ONLY=y
+CONFIG_BT_CTRL_HCI_MODE_VHCI=y
+# The radio is calibrated at each boot: there is no NVS to keep it in.
+CONFIG_ESP_PHY_CALIBRATION_AND_DATA_STORAGE=n
+# Its code runs from flash, as the S3's IRAM is taken from the heap: the link
+# misses a connection event while the flash is written.
+CONFIG_BT_CTRL_RUN_IN_FLASH_ONLY=y
+
+# RAM for the controller.
+CONFIG_PBL_HOST_CONSOLE_BUFFER_SIZE=4096

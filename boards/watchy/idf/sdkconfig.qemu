@@ -5,3 +5,5 @@ CONFIG_ESP_CONSOLE_UART_DEFAULT=y
 CONFIG_WATCHY_QEMU=y
 # QEMU does not update the mapped view of the flash it writes.
 # CONFIG_PBL_HOST_FLASH_MMAP is not set
+# QEMU has no radio: the firmware takes a fake controller.
+# CONFIG_BT_ENABLED is not set

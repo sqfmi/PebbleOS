@@ -8,6 +8,8 @@ CONFIG_UART=y
 
 CONFIG_LOG_HASHED=n
 
-# Leaves ESP-IDF's heap the stacks of the kernel threads and the display's
-# buffers, in the 512 KiB of SRAM without PSRAM.
-CONFIG_SOC_ESP_KERNEL_HEAP_SIZE=81920
+# Leaves ESP-IDF's heap the stacks of the kernel threads, the display's
+# buffers and the Bluetooth controller, in the 512 KiB of SRAM without PSRAM.
+# Connected to a phone, through sync, notifications and weather, the kernel
+# heap peaked at 8.5 KiB.
+CONFIG_SOC_ESP_KERNEL_HEAP_SIZE=32768
