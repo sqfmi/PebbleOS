@@ -111,8 +111,8 @@ static void prv_blob_db_event_handler(PebbleEvent *event, void *context) {
   const PebbleBlobDBEvent *blob_db_event = &event->blob_db;
   const BlobDBId blob_db_id = blob_db_event->db_id;
 
-  if (blob_db_id != BlobDBIdAppGlance) {
-    // We only care about app glance changes
+  // We only care about app glance changes; a flush names no app
+  if (blob_db_id != BlobDBIdAppGlance || blob_db_event->type == BlobDBEventTypeFlush) {
     return;
   }
 
