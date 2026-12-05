@@ -240,6 +240,14 @@ static bool prv_load_from_resource(const PebbleProcessMdResource *app_md, Pebble
 
 void *process_loader_load(const PebbleProcessMd *app_md, PebbleTask task,
                           MemorySegment *destination) {
+#ifdef CONFIG_ARCH_IDF
+  // Process images are ARM code.
+  if (app_md->process_storage != ProcessStorageBuiltin) {
+    PBL_LOG_WRN("Not an ARM CPU: can't run <%s>", process_metadata_get_name(app_md));
+    return nullptr;
+  }
+#endif
+
   if (app_md->process_storage == ProcessStorageFlash) {
     if (!prv_load_from_flash(app_md, task, destination)) {
       return nullptr;
