@@ -48,6 +48,14 @@ config NIMBLE_HCI_UART
       option; either can be attached to a host controller such as an
       nRF52840 dongle running an H4 HCI firmware.
 
+config NIMBLE_HCI_IDF
+    bool "ESP-IDF controller over VHCI"
+    depends on SOC_FAMILY_ESP
+    help
+      Talk H4 HCI to the controller of ESP-IDF's Bluetooth component,
+      through its virtual HCI. The controller runs as ESP-IDF tasks on
+      the core the kernel does not run on.
+
 config NIMBLE_HCI_FAKE
     bool "Fake controller"
     help
@@ -85,13 +93,13 @@ endif # NIMBLE_HCI_NRF_SDC
 
 config NIMBLE_HCI_THREAD_STACK_SIZE
     int "HCI transport thread stack size in bytes"
-    depends on NIMBLE_HCI_SF32LB || NIMBLE_HCI_UART || NIMBLE_HCI_NRF_SDC
+    depends on NIMBLE_HCI_SF32LB || NIMBLE_HCI_UART || NIMBLE_HCI_NRF_SDC || NIMBLE_HCI_IDF
     default 2560 if NIMBLE_HCI_SF32LB
     default 1024
 
 config NIMBLE_HCI_THREAD_PRIO
     int "HCI transport thread priority"
-    depends on NIMBLE_HCI_SF32LB || NIMBLE_HCI_UART || NIMBLE_HCI_NRF_SDC
+    depends on NIMBLE_HCI_SF32LB || NIMBLE_HCI_UART || NIMBLE_HCI_NRF_SDC || NIMBLE_HCI_IDF
     default 3
 
 config NIMBLE_DRIVER_NRF5X
