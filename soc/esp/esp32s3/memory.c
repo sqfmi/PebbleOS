@@ -4,24 +4,22 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <pbl/kernel/assert.h>
+#include <pbl/kernel/malloc.h>
 #include <pbl/util/build_id.h>
+
+#include <idf_host.h>
+
+void pbl_soc_kernel_heap(void **start, void **end) {
+  char *heap = idf_host_calloc(1, CONFIG_SOC_ESP_KERNEL_HEAP_SIZE);
+
+  PBL_ASSERTN(heap != nullptr);
+  *start = heap;
+  *end = heap + CONFIG_SOC_ESP_KERNEL_HEAP_SIZE;
+}
 
 // What the firmware linker script would lay out, as plain objects: ESP-IDF links
 // the firmware with its own.
-
-#define PRV_STR(x)  #x
-#define PRV_XSTR(x) PRV_STR(x)
-#define PRV_SYM(s)  PRV_XSTR(__USER_LABEL_PREFIX__) #s
-
-// A region the firmware finds through a start and an end symbol.
-#define PRV_REGION(_start, _end, _size)           \
-  char _start[_size] __attribute__((aligned(8))); \
-  __asm__(                                        \
-      ".globl " PRV_SYM(_end) "\n.set " PRV_SYM(_end) ", " PRV_SYM(_start) " + " PRV_XSTR(_size))
-
-#define PRV_KERNEL_HEAP_SIZE CONFIG_SOC_ESP_KERNEL_HEAP_SIZE
-
-PRV_REGION(_heap_start, _heap_end, PRV_KERNEL_HEAP_SIZE);
 
 uint32_t __isr_stack_start__[CONFIG_KERNEL_ISR_STACK_SIZE / sizeof(uint32_t)];
 

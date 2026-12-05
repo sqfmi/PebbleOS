@@ -5,6 +5,7 @@ config SOC_ESP32S3
     bool "ESP32-S3"
     select SOC_FAMILY_ESP
     select ARCH_IDF
+    select SOC_HAS_KERNEL_HEAP
     select SOC_HAS_RESET
     select TIMER_IDF
     help

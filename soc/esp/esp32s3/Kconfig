@@ -7,6 +7,8 @@ config SOC_ESP_KERNEL_HEAP_SIZE
     int "Kernel heap size in bytes"
     default 131072
     help
-      Memory of the kernel heap, in the internal RAM ESP-IDF leaves.
+      Memory of the kernel heap, which ESP-IDF's heap gives at boot:
+      its static data must fit in a part of the internal RAM, while its
+      heap also has what the bootloader leaves.
 
 endif # SOC_ESP32S3
