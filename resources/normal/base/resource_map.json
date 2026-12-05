@@ -2666,6 +2666,120 @@
       "type": "pdc",
       "name": "WEATHER_REPORT_PAPER",
       "file": "normal/base/images/Pebble_80x80_Weather_report.svg"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAWN_CLEAR",
+      "file": "normal/watchy/images/firewatch/scene_dawn_clear.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAWN_RAIN",
+      "file": "normal/watchy/images/firewatch/scene_dawn_rain.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAY_CLEAR",
+      "file": "normal/watchy/images/firewatch/scene_day_clear.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAY_CLOUD",
+      "file": "normal/watchy/images/firewatch/scene_day_cloud.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAY_PARTLY",
+      "file": "normal/watchy/images/firewatch/scene_day_partly.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAY_RAIN",
+      "file": "normal/watchy/images/firewatch/scene_day_rain.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAY_SNOW",
+      "file": "normal/watchy/images/firewatch/scene_day_snow.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DAY_STORM",
+      "file": "normal/watchy/images/firewatch/scene_day_storm.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DUSK_CLEAR",
+      "file": "normal/watchy/images/firewatch/scene_dusk_clear.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DUSK_RAIN",
+      "file": "normal/watchy/images/firewatch/scene_dusk_rain.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_DUSK_SNOW",
+      "file": "normal/watchy/images/firewatch/scene_dusk_snow.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_NIGHT_CLEAR",
+      "file": "normal/watchy/images/firewatch/scene_night_clear.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_NIGHT_CLOUD",
+      "file": "normal/watchy/images/firewatch/scene_night_cloud.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_NIGHT_RAIN",
+      "file": "normal/watchy/images/firewatch/scene_night_rain.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_NIGHT_SNOW",
+      "file": "normal/watchy/images/firewatch/scene_night_snow.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_SCENE_NIGHT_STORM",
+      "file": "normal/watchy/images/firewatch/scene_night_storm.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_ICON_STEPS",
+      "file": "normal/watchy/images/firewatch/icon_steps.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_ICON_HEART",
+      "file": "normal/watchy/images/firewatch/icon_heart.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "pbi",
+      "name": "FIREWATCH_ICON_TEMP",
+      "file": "normal/watchy/images/firewatch/icon_temp.png",
+      "config": "CONFIG_APPS_WATCH_FIREWATCH"
     }
   ],
   "timeline": [
