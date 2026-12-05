@@ -32,6 +32,14 @@
       ]
     },
     {
+      "id": -196,
+      "enum": "COMIC_WEATHER",
+      "md_fn": "comic_weather_get_app_info",
+      "ifdefs": [
+        "CONFIG_APPS_WATCH_COMIC_WEATHER"
+      ]
+    },
+    {
       "id": -69,
       "enum": "TICTOC",
       "md_fn": "tictoc_get_app_info"

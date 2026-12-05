@@ -30,4 +30,14 @@ config APPS_WATCH_FIREWATCH
       FireWatch Dynamic, by Satvik Maurya, dithered for the 200x200
       1-bit display. Its images are built into the system resources.
 
+config APPS_WATCH_COMIC_WEATHER
+    bool "Comic Weather HR watch face"
+    depends on BOARD_WATCHY
+    default y
+    help
+      Comic Weather HR, by chocholom, a comic page dithered for the
+      200x200 1-bit display. It is GPL-3.0: a firmware with it is
+      distributed under the GPL-3.0. Its images and font are built into
+      the system resources.
+
 endmenu
