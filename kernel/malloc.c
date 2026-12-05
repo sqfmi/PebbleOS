@@ -20,10 +20,19 @@ static void prv_unlock(void *ctx) {
 }
 
 void pbl_malloc_init(void) {
+  void *start;
+  void *end;
+
+#ifdef CONFIG_SOC_HAS_KERNEL_HEAP
+  pbl_soc_kernel_heap(&start, &end);
+#else
   extern int _heap_start;
   extern int _heap_end;
 
-  pbl_heap_init(&s_kernel_heap, &_heap_start, &_heap_end, true);
+  start = &_heap_start;
+  end = &_heap_end;
+#endif
+  pbl_heap_init(&s_kernel_heap, start, end, true);
   pbl_heap_set_lock(&s_kernel_heap, (struct pbl_heap_lock){.lock = prv_lock, .unlock = prv_unlock});
 }
 

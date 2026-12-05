@@ -13,9 +13,10 @@
  * @brief Allocations from the kernel heap.
  *
  * The kernel heap sits in kernel RAM, between the linker symbols @c _heap_start and
- * @c _heap_end. Every function here allocates from it, whatever thread calls it, and can be used
- * before the scheduler starts and from interrupts that may call the kernel. Other heaps are
- * reached through their own @ref kernel_heap "struct pbl_heap".
+ * @c _heap_end, or where pbl_soc_kernel_heap() says for SoCs that select
+ * @c CONFIG_SOC_HAS_KERNEL_HEAP. Every function here allocates from it, whatever thread calls it,
+ * and can be used before the scheduler starts and from interrupts that may call the kernel. Other
+ * heaps are reached through their own @ref kernel_heap "struct pbl_heap".
  *
  * The @c _check variants never return NULL: they call pbl_heap_oom() instead.
  *
@@ -32,6 +33,16 @@
 
 /** @brief Initialize the kernel heap. Called once at boot, before any allocation. */
 void pbl_malloc_init(void);
+
+/**
+ * @brief Get the memory of the kernel heap, for SoCs that select @c CONFIG_SOC_HAS_KERNEL_HEAP.
+ *
+ * Called once, by pbl_malloc_init().
+ *
+ * @param[out] start Start of the memory.
+ * @param[out] end End of the memory.
+ */
+void pbl_soc_kernel_heap(void **start, void **end);
 
 /**
  * @brief Get the kernel heap.

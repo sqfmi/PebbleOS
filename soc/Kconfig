@@ -37,6 +37,13 @@ config SOC_HAS_POWER_OFF
       The SoC implements pbl_soc_power_off(), which the kernel uses to
       power off when no power-off handler does.
 
+config SOC_HAS_KERNEL_HEAP
+    bool
+    help
+      The SoC provides the memory of the kernel heap at boot, with
+      pbl_soc_kernel_heap(), instead of the _heap_start to _heap_end
+      region of its linker script.
+
 config SOC_HAS_UNIQUE_ID
     bool
     help
