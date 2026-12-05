@@ -22,4 +22,12 @@ config APPS_WATCH_TICTOC_ROUND
 
 endchoice
 
+config APPS_WATCH_FIREWATCH
+    bool "FireWatch Dynamic watch face"
+    depends on BOARD_WATCHY
+    default y
+    help
+      FireWatch Dynamic, by Satvik Maurya, dithered for the 200x200
+      1-bit display. Its images are built into the system resources.
+
 endmenu
