@@ -21,6 +21,12 @@ if(NOT PBL_CMAKE)
   set(PBL_CMAKE ${CMAKE_COMMAND})
 endif()
 
+set(pbl_args ${PBL_CMAKE_ARGS})
+# Without ESP-IDF's controller, as on QEMU, the firmware's host takes a fake one.
+if(NOT CONFIG_BT_CONTROLLER_ENABLED)
+  list(APPEND pbl_args -DCONFIG_NIMBLE_HCI_FAKE=y)
+endif()
+
 string(REGEX REPLACE "gcc$" "" cross_compile ${CMAKE_C_COMPILER})
 # A build directory for each application: CMake ties one to its source.
 string(MAKE_C_IDENTIFIER ${PBL_APP} pbl_app_id)
@@ -40,7 +46,7 @@ ExternalProject_Add(pebbleos_fw
     -DCROSS_COMPILE=${cross_compile}
     -DPython3_EXECUTABLE=${PBL_VENV}/bin/python
     -DCMAKE_MAKE_PROGRAM=${CMAKE_MAKE_PROGRAM}
-    ${PBL_CMAKE_ARGS}
+    ${pbl_args}
   BUILD_COMMAND ${pbl_env} ${PBL_CMAKE} --build ${pbl_bin}
   BUILD_ALWAYS ON
   INSTALL_COMMAND ""
