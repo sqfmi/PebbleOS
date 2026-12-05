@@ -2780,6 +2780,106 @@
       "name": "FIREWATCH_ICON_TEMP",
       "file": "normal/watchy/images/firewatch/icon_temp.png",
       "config": "CONFIG_APPS_WATCH_FIREWATCH"
+    },
+    {
+      "type": "font",
+      "name": "COMIC_WEATHER_LILITA_44",
+      "file": "normal/watchy/fonts/LilitaOne-Regular.ttf",
+      "characterRegex": "[0-9: ]",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "font",
+      "name": "COMIC_WEATHER_LILITA_26",
+      "file": "normal/watchy/fonts/LilitaOne-Regular.ttf",
+      "characterRegex": "[0-9° -]",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "font",
+      "name": "COMIC_WEATHER_LILITA_16",
+      "file": "normal/watchy/fonts/LilitaOne-Regular.ttf",
+      "characterRegex": "[0-9A-Z:°/%,. -]",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "font",
+      "name": "COMIC_WEATHER_LILITA_14",
+      "file": "normal/watchy/fonts/LilitaOne-Regular.ttf",
+      "characterRegex": "[0-9A-Z:°/%!,. -]",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_BASE",
+      "file": "normal/watchy/images/comic_weather/base.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_SCENE_CLEAR",
+      "file": "normal/watchy/images/comic_weather/scene_clear.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_SCENE_CLOUD",
+      "file": "normal/watchy/images/comic_weather/scene_cloud.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_SCENE_RAIN",
+      "file": "normal/watchy/images/comic_weather/scene_rain.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_SCENE_SNOW",
+      "file": "normal/watchy/images/comic_weather/scene_snow.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_SCENE_STORM",
+      "file": "normal/watchy/images/comic_weather/scene_storm.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_SCENE_FOG",
+      "file": "normal/watchy/images/comic_weather/scene_fog.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_TOMORROW_NICE",
+      "file": "normal/watchy/images/comic_weather/tomorrow_nice.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_TOMORROW_CLOUD",
+      "file": "normal/watchy/images/comic_weather/tomorrow_cloud.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_TOMORROW_RAIN",
+      "file": "normal/watchy/images/comic_weather/tomorrow_rain.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_TOMORROW_SNOW",
+      "file": "normal/watchy/images/comic_weather/tomorrow_snow.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "pbi",
+      "name": "COMIC_WEATHER_ICONS",
+      "file": "normal/watchy/images/comic_weather/icons.png",
+      "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
     }
   ],
   "timeline": [
