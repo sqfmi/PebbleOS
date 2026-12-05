@@ -7,6 +7,10 @@ choice LIBC
     default LIBC_HOST
 endchoice
 
+choice NIMBLE_HCI
+    default NIMBLE_HCI_IDF
+endchoice
+
 # The flash the firmware sees is a data partition of ESP-IDF's partition
 # table, which the board sizes.
 config FLASH_BASE
