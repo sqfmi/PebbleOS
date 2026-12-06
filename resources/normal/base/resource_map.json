@@ -2880,6 +2880,24 @@
       "name": "COMIC_WEATHER_ICONS",
       "file": "normal/watchy/images/comic_weather/icons.png",
       "config": "CONFIG_APPS_WATCH_COMIC_WEATHER"
+    },
+    {
+      "type": "raw",
+      "name": "BRUTAL_DIGITS",
+      "file": "normal/watchy/brutal/digits.pdc",
+      "config": "CONFIG_APPS_WATCH_BRUTAL"
+    },
+    {
+      "type": "font",
+      "name": "BRUTAL_FONT_10",
+      "file": "normal/watchy/brutal/font10.bdf",
+      "config": "CONFIG_APPS_WATCH_BRUTAL"
+    },
+    {
+      "type": "font",
+      "name": "BRUTAL_FONT_7",
+      "file": "normal/watchy/brutal/font7.bdf",
+      "config": "CONFIG_APPS_WATCH_BRUTAL"
     }
   ],
   "timeline": [
