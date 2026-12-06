@@ -2976,6 +2976,45 @@
       "name": "MESH_BATTERY",
       "file": "normal/watchy/mesh/battery.pdc",
       "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "pbi",
+      "name": "RUNTIME_BACKGROUND",
+      "file": "normal/watchy/images/runtime/background.png",
+      "config": "CONFIG_APPS_WATCH_RUNTIME"
+    },
+    {
+      "type": "pbi",
+      "name": "RUNTIME_WEATHER",
+      "file": "normal/watchy/images/runtime/weather.png",
+      "config": "CONFIG_APPS_WATCH_RUNTIME"
+    },
+    {
+      "type": "pbi",
+      "name": "RUNTIME_STATUS",
+      "file": "normal/watchy/images/runtime/status.png",
+      "config": "CONFIG_APPS_WATCH_RUNTIME"
+    },
+    {
+      "type": "font",
+      "name": "RUNTIME_TEKO_82",
+      "file": "normal/watchy/fonts/Teko-SemiBold.ttf",
+      "characterRegex": "[0-9:]",
+      "config": "CONFIG_APPS_WATCH_RUNTIME"
+    },
+    {
+      "type": "font",
+      "name": "RUNTIME_STM_20",
+      "file": "normal/watchy/fonts/ShareTechMono-Regular.ttf",
+      "characterRegex": "[0-9A-Z \";]",
+      "config": "CONFIG_APPS_WATCH_RUNTIME"
+    },
+    {
+      "type": "font",
+      "name": "RUNTIME_STM_14",
+      "file": "normal/watchy/fonts/ShareTechMono-Regular.ttf",
+      "characterRegex": "[0-9A-Z%° -]",
+      "config": "CONFIG_APPS_WATCH_RUNTIME"
     }
   ],
   "timeline": [
