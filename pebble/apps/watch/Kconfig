@@ -56,4 +56,12 @@ config APPS_WATCH_MESH
       settings: the dark theme, with the weather, temperature, steps
       and battery in its corners.
 
+config APPS_WATCH_RUNTIME
+    bool "Runtime watch face"
+    depends on BOARD_WATCHY
+    default y
+    help
+      Runtime, by Andrew Klitbo, as its default VS Code desktop in the
+      Mono theme. It is AGPL-3.0-or-later.
+
 endmenu
