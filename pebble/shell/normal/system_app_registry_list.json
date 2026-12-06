@@ -64,6 +64,14 @@
       ]
     },
     {
+      "id": -200,
+      "enum": "CASIO",
+      "md_fn": "casio_get_app_info",
+      "ifdefs": [
+        "CONFIG_APPS_WATCH_CASIO"
+      ]
+    },
+    {
       "id": -69,
       "enum": "TICTOC",
       "md_fn": "tictoc_get_app_info"

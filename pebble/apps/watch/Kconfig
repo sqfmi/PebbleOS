@@ -64,4 +64,12 @@ config APPS_WATCH_RUNTIME
       Runtime, by Andrew Klitbo, as its default VS Code desktop in the
       Mono theme. It is AGPL-3.0-or-later.
 
+config APPS_WATCH_CASIO
+    bool "Casio AE-20W watch face"
+    depends on BOARD_WATCHY
+    default y
+    help
+      Casio AE-20W, by PanicMan, scaled for the 200x200 display, with
+      its seconds left out. Its repository states no license.
+
 endmenu
