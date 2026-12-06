@@ -3042,6 +3042,30 @@
       "characterRegex": "[-/0-9.: ]",
       "trackingAdjust": -1,
       "config": "CONFIG_APPS_WATCH_CASIO"
+    },
+    {
+      "type": "pbi8",
+      "name": "TIME_TRAVELER_MENU_ICON",
+      "file": "normal/watchy/images/time_traveler/menuicon.png",
+      "config": "CONFIG_APPS_WATCH_TIME_TRAVELER"
+    },
+    {
+      "type": "pbi",
+      "name": "TIME_TRAVELER_MAP_DAY",
+      "file": "normal/watchy/images/time_traveler/map_day.png",
+      "config": "CONFIG_APPS_WATCH_TIME_TRAVELER"
+    },
+    {
+      "type": "pbi",
+      "name": "TIME_TRAVELER_MAP_NIGHT",
+      "file": "normal/watchy/images/time_traveler/map_night.png",
+      "config": "CONFIG_APPS_WATCH_TIME_TRAVELER"
+    },
+    {
+      "type": "raw",
+      "name": "TIME_TRAVELER_GPS_ARROW",
+      "file": "normal/watchy/images/time_traveler/gps-arrow.pdc",
+      "config": "CONFIG_APPS_WATCH_TIME_TRAVELER"
     }
   ],
   "timeline": [
