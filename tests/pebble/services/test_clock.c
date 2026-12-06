@@ -1669,3 +1669,29 @@ void test_clock__prev_dst_kept_southern(void) {
   // Chatham, DST spans the new year: 2026-01-15 00:00 UTC
   prv_check_prev_dst_kept(9, 1768435200);
 }
+
+void test_clock__region_utc_offset(void) {
+  fake_rtc_init(0, 0);
+  tz_storage_clear();
+  clock_init();
+
+  // 2015-01-01 12:00 UTC and 2015-07-01 12:00 UTC
+  static const time_t january = 1420113600;
+  static const time_t july = 1435752000;
+  int32_t offset;
+
+  cl_assert(clock_get_region_utc_offset("America/New_York", january, &offset));
+  cl_assert_equal_i(offset, -5 * PBL_SEC_PER_HOUR);
+  cl_assert(clock_get_region_utc_offset("America/New_York", july, &offset));
+  cl_assert_equal_i(offset, -4 * PBL_SEC_PER_HOUR);
+
+  cl_assert(clock_get_region_utc_offset("Australia/Sydney", january, &offset));
+  cl_assert_equal_i(offset, 11 * PBL_SEC_PER_HOUR);
+  cl_assert(clock_get_region_utc_offset("Australia/Sydney", july, &offset));
+  cl_assert_equal_i(offset, 10 * PBL_SEC_PER_HOUR);
+
+  cl_assert(clock_get_region_utc_offset("Asia/Kolkata", july, &offset));
+  cl_assert_equal_i(offset, 5 * PBL_SEC_PER_HOUR + 30 * PBL_SEC_PER_MIN);
+
+  cl_assert(!clock_get_region_utc_offset("Nowhere/Atlantis", july, &offset));
+}

@@ -296,6 +296,17 @@ void clock_set_timezone_by_region_id(uint16_t region_id);
 
 /**
  * @ingroup services_clock
+ * @brief Get the UTC offset of a timezone region at a time, DST included.
+ *
+ * @param region_name Region name, e.g. "America/Chicago", NUL terminated.
+ * @param utc_time UTC time to get the offset at.
+ * @param[out] utc_offset Offset from UTC in seconds.
+ * @return true on success, false if the region is unknown.
+ */
+bool clock_get_region_utc_offset(const char *region_name, time_t utc_time, int32_t *utc_offset);
+
+/**
+ * @ingroup services_clock
  * @brief Set the current UTC time and fire a time change event.
  *
  * @param utc_time New UTC time.

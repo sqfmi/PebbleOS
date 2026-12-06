@@ -768,6 +768,21 @@ void clock_set_timezone_by_region_id(uint16_t region_id) {
   prv_update_time_info_and_generate_event(nullptr, &tz_info);
 }
 
+bool clock_get_region_utc_offset(const char *region_name, time_t utc_time, int32_t *utc_offset) {
+  const int region_id = timezone_database_find_region_by_name(region_name, strlen(region_name));
+  if (region_id < 0) {
+    return false;
+  }
+
+  TimezoneInfo tz_info;
+  prv_clock_get_timezone_info_from_region_id(region_id, utc_time, &tz_info);
+  *utc_offset = tz_info.tm_gmtoff;
+  if ((tz_info.dst_start <= utc_time) && (utc_time < tz_info.dst_end)) {
+    *utc_offset += (tz_info.dst_id == DSTID_LORDHOWE) ? PBL_SEC_PER_HOUR / 2 : PBL_SEC_PER_HOUR;
+  }
+  return true;
+}
+
 void clock_set_time(time_t utc_time) {
   prv_update_time_info_and_generate_event(&utc_time, nullptr);
 }
