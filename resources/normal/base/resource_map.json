@@ -2898,6 +2898,84 @@
       "name": "BRUTAL_FONT_7",
       "file": "normal/watchy/brutal/font7.bdf",
       "config": "CONFIG_APPS_WATCH_BRUTAL"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_SUNNY",
+      "file": "normal/watchy/mesh/sunny_day.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_CLEAR_NIGHT",
+      "file": "normal/watchy/mesh/clear_night.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_PARTLY_CLOUDY",
+      "file": "normal/watchy/mesh/partly_cloudy.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_PARTLY_CLOUDY_NIGHT",
+      "file": "normal/watchy/mesh/partly_cloudy_night.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_CLOUDY",
+      "file": "normal/watchy/mesh/cloudy_weather.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_LIGHT_RAIN",
+      "file": "normal/watchy/mesh/light_rain.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_HEAVY_RAIN",
+      "file": "normal/watchy/mesh/heavy_rain.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_LIGHT_SNOW",
+      "file": "normal/watchy/mesh/light_snow.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_HEAVY_SNOW",
+      "file": "normal/watchy/mesh/heavy_snow.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_RAIN_SNOW",
+      "file": "normal/watchy/mesh/raining_and_snowing.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_QUESTION",
+      "file": "normal/watchy/mesh/question.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_STEP",
+      "file": "normal/watchy/mesh/step.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
+    },
+    {
+      "type": "raw",
+      "name": "MESH_BATTERY",
+      "file": "normal/watchy/mesh/battery.pdc",
+      "config": "CONFIG_APPS_WATCH_MESH"
     }
   ],
   "timeline": [
