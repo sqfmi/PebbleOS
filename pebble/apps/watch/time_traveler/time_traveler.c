@@ -27,6 +27,8 @@
 #include <applib/graphics/gtypes.h>
 #include <applib/pbl_std/pbl_std.h>
 #include <applib/tick_timer_service.h>
+#include <applib/ui/animation.h>
+#include <applib/ui/animation_timing.h>
 #include <applib/ui/app_window_stack.h>
 #include <applib/ui/ui.h>
 #include <pebble/services/clock.h>
@@ -59,6 +61,16 @@
 #define ARROW_H        14
 #define ARROW_SPACING  2
 #define ARROW_ADJUST   2
+#define RULER_LINE     11
+
+// The app's city change: the dot glides, the times count, the city scrolls out and back in, and
+// the background wipes, each with its own length and curve within one animation.
+#define ANIM_MS         520
+#define ANIM_DOT_MS     300
+#define ANIM_SCROLL_MS  260
+#define ANIM_BG_MS      200
+#define ANIM_SCROLL_OUT 20
+#define ANIM_SCROLL_IN  8
 
 #define FULL_NIGHT 255
 #define MAX_CITIES 21
@@ -137,8 +149,28 @@ typedef struct {
 } City;
 
 typedef struct {
+  int16_t hour;
+  int16_t minute;
+  int16_t offset;
+} Numbers;
+
+typedef struct {
+  Animation *animation;
+  uint32_t ms;
+  int from;
+  int direction; // 1 to the next city, -1 to the previous
+  GPoint dot_from;
+  Numbers numbers_from;
+  bool night_from;
+} Transition;
+
+typedef struct {
   Window window;
   Layer map_layer;
+  Layer city_layer;
+  Layer ruler_layer;
+  Layer time_layer;
+  Layer info_layer;
   GBitmap *map_day;
   GBitmap *map_night;
   GFont font_status;
@@ -152,6 +184,7 @@ typedef struct {
   int current;
   uint8_t day_start[MAP_ROWS];
   uint8_t day_end[MAP_ROWS];
+  Transition transition;
 } TimeTravelerData;
 
 // ---------------------------------------------------------------------------- the sun
@@ -327,27 +360,40 @@ static void prv_build_cities(TimeTravelerData *data) {
   }
 }
 
-// ---------------------------------------------------------------------------- drawing
+// ---------------------------------------------------------------------------- text
 
 static int prv_floor_div(int a, int b) {
   return (a >= 0) ? a / b : -((-a + b - 1) / b);
 }
 
-static void prv_relative_info(const City *city, bool user, const struct pbl_tm *local, time_t now,
-                              char *buf, size_t size) {
+// The city's time and its offset from the watch's: the watch's wall clock moved by the offsets'
+// difference.
+static Numbers prv_numbers(const TimeTravelerData *data, int index, const struct pbl_tm *local) {
+  const City *city = &data->cities[index];
+  const int relative =
+      (index == data->user) ? 0 : city->offset - local->tm_gmtoff / PBL_SEC_PER_MIN;
+  const int minutes =
+      (((local->tm_hour * 60 + local->tm_min + relative) % PBL_MIN_PER_DAY) + PBL_MIN_PER_DAY) %
+      PBL_MIN_PER_DAY;
+  return (Numbers){.hour = minutes / 60, .minute = minutes % 60, .offset = relative};
+}
+
+static void prv_relative_info(const TimeTravelerData *data, int index, int relative,
+                              const struct pbl_tm *local, char *buf, size_t size) {
   static const char *s_days[] = {"SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"};
   static const char *s_months[] = {"JAN", "FEB", "MAR", "APR", "MAY", "JUN",
                                    "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"};
 
-  if (user) {
+  if (index == data->user) {
     pbl_snprintf(buf, size, "%s, %s %02d", s_days[local->tm_wday], s_months[local->tm_mon],
                  local->tm_mday);
     return;
   }
 
+  const time_t now = pbl_realtime();
+  const int city_offset = data->cities[index].offset;
   const int local_offset = local->tm_gmtoff / PBL_SEC_PER_MIN;
-  const int relative = city->offset - local_offset;
-  const int day = prv_floor_div(now / PBL_SEC_PER_MIN + city->offset, PBL_MIN_PER_DAY) -
+  const int day = prv_floor_div(now / PBL_SEC_PER_MIN + city_offset, PBL_MIN_PER_DAY) -
                   prv_floor_div(now / PBL_SEC_PER_MIN + local_offset, PBL_MIN_PER_DAY);
   const char *label = (day < 0) ? "YESTERDAY" : (day > 0) ? "TOMORROW" : "TODAY";
   const int minutes = PBL_ABS(relative);
@@ -376,23 +422,131 @@ static void prv_gps_arrow(GContext *ctx, GColor color, GPoint at) {
   gdraw_command_image_destroy(image);
 }
 
+// ---------------------------------------------------------------------------- transition
+
+static bool prv_animating(const TimeTravelerData *data) {
+  return data->transition.animation != nullptr;
+}
+
+// A part's progress, ANIMATION_NORMALIZED_MAX once its own length is over.
+static AnimationProgress prv_part(const TimeTravelerData *data, uint32_t length_ms,
+                                  AnimationCurve curve) {
+  if (!prv_animating(data) || data->transition.ms >= length_ms) {
+    return ANIMATION_NORMALIZED_MAX;
+  }
+  return animation_timing_curve(
+      (AnimationProgress)((data->transition.ms * ANIMATION_NORMALIZED_MAX) / length_ms), curve);
+}
+
+static int prv_lerp(int from, int to, AnimationProgress progress) {
+  return from + ((to - from) * (int32_t)progress) / ANIMATION_NORMALIZED_MAX;
+}
+
+static bool prv_night(const TimeTravelerData *data) {
+  return prv_is_night(data, &data->cities[data->current]);
+}
+
+static GPoint prv_dot(const TimeTravelerData *data) {
+  const GPoint to = prv_map_point(&data->cities[data->current]);
+  const AnimationProgress p = prv_part(data, ANIM_DOT_MS, AnimationCurveEaseInOut);
+  return GPoint(prv_lerp(data->transition.dot_from.x, to.x, p),
+                prv_lerp(data->transition.dot_from.y, to.y, p));
+}
+
+static Numbers prv_shown_numbers(const TimeTravelerData *data, const struct pbl_tm *local) {
+  const Numbers to = prv_numbers(data, data->current, local);
+  const Numbers from = data->transition.numbers_from;
+  const AnimationProgress p = prv_part(data, ANIM_MS, AnimationCurveEaseInOut);
+  return (Numbers){
+    .hour = prv_lerp(from.hour, to.hour, p),
+    .minute = prv_lerp(from.minute, to.minute, p),
+    .offset = prv_lerp(from.offset, to.offset, p),
+  };
+}
+
+static bool prv_scrolling_out(const TimeTravelerData *data) {
+  return prv_animating(data) && data->transition.ms < ANIM_SCROLL_MS;
+}
+
+// The city shown by the scrolling text: the last one until it has scrolled out.
+static int prv_shown_city(const TimeTravelerData *data) {
+  return prv_scrolling_out(data) ? data->transition.from : data->current;
+}
+
+// How far the scrolling text has moved: out over the first half, back in over the second.
+static int prv_scroll(const TimeTravelerData *data) {
+  if (!prv_animating(data)) {
+    return 0;
+  }
+  const int direction = data->transition.direction;
+  if (prv_scrolling_out(data)) {
+    const AnimationProgress p = animation_timing_curve(
+        (AnimationProgress)((data->transition.ms * ANIMATION_NORMALIZED_MAX) / ANIM_SCROLL_MS),
+        AnimationCurveLinear);
+    return prv_lerp(0, -direction * ANIM_SCROLL_OUT, p);
+  }
+  const uint32_t ms = PBL_MIN(data->transition.ms - ANIM_SCROLL_MS, ANIM_SCROLL_MS);
+  const AnimationProgress p = animation_timing_curve(
+      (AnimationProgress)((ms * ANIMATION_NORMALIZED_MAX) / ANIM_SCROLL_MS), AnimationCurveEaseOut);
+  return prv_lerp(-direction * ANIM_SCROLL_IN, 0, p);
+}
+
+// Only the city, ruler and arrow scroll out; everything scrolls in.
+static int prv_scroll_numbers(const TimeTravelerData *data) {
+  return prv_scrolling_out(data) ? 0 : prv_scroll(data);
+}
+
+static void prv_redraw(TimeTravelerData *data) {
+  layer_mark_dirty(window_get_root_layer(&data->window));
+}
+
+static void prv_transition_update(Animation *animation, const AnimationProgress progress) {
+  TimeTravelerData *data = app_state_get_user_data();
+  data->transition.ms = ((uint32_t)progress * ANIM_MS) / ANIMATION_NORMALIZED_MAX;
+  prv_redraw(data);
+}
+
+static void prv_transition_stopped(Animation *animation, bool finished, void *context) {
+  TimeTravelerData *data = context;
+  data->transition.animation = nullptr;
+  prv_redraw(data);
+}
+
+static const AnimationImplementation s_transition = {
+  .update = prv_transition_update,
+};
+
+// ---------------------------------------------------------------------------- drawing
+
+static GColor prv_fg(const TimeTravelerData *data) {
+  return prv_night(data) ? GColorWhite : GColorBlack;
+}
+
 static void prv_window_proc(Layer *layer, GContext *ctx) {
   TimeTravelerData *data = app_state_get_user_data();
-  const City *city = &data->cities[data->current];
-  const bool user = data->current == data->user;
-  const bool night = prv_is_night(data, city);
-  const GColor fg = night ? GColorWhite : GColorBlack;
-  const time_t now = pbl_realtime();
-  struct pbl_tm local;
-  char buf[36];
+  const bool night = prv_night(data);
+  char buf[16];
 
-  clock_get_time_tm(&local);
-  graphics_context_set_fill_color(ctx, night ? GColorBlack : GColorWhite);
-  graphics_fill_rect(ctx, &GRect(0, 0, W, H));
-  graphics_context_set_text_color(ctx, fg);
-  graphics_context_set_stroke_color(ctx, fg);
+  // The new background wipes over the old, down when going back, up when going on.
+  const GColor bg_new = night ? GColorBlack : GColorWhite;
+  const GColor bg_old = data->transition.night_from ? GColorBlack : GColorWhite;
+  const AnimationProgress p = prv_part(data, ANIM_BG_MS, AnimationCurveEaseInOut);
+  if (data->transition.direction < 0) {
+    const int y = prv_lerp(0, H, p);
+    graphics_context_set_fill_color(ctx, bg_new);
+    graphics_fill_rect(ctx, &GRect(0, 0, W, y));
+    graphics_context_set_fill_color(ctx, bg_old);
+    graphics_fill_rect(ctx, &GRect(0, y, W, H - y));
+  } else {
+    const int y = prv_lerp(H, 0, p);
+    graphics_context_set_fill_color(ctx, bg_old);
+    graphics_fill_rect(ctx, &GRect(0, 0, W, y));
+    graphics_context_set_fill_color(ctx, bg_new);
+    graphics_fill_rect(ctx, &GRect(0, y, W, H - y));
+  }
 
   // Status bar: the watch's time and the page.
+  graphics_context_set_text_color(ctx, prv_fg(data));
   const GSize status = app_graphics_text_layout_get_content_size(
       "00:00", data->font_status, GRect(0, 0, W - 2 * MARGIN, STATUS_H),
       GTextOverflowModeTrailingEllipsis, GTextAlignmentCenter);
@@ -400,49 +554,75 @@ static void prv_window_proc(Layer *layer, GContext *ctx) {
   clock_copy_time_string(buf, sizeof(buf));
   graphics_draw_text(ctx, buf, data->font_status, status_box, GTextOverflowModeTrailingEllipsis,
                      GTextAlignmentCenter, nullptr);
-  pbl_snprintf(buf, sizeof(buf), "%d/%d", data->current + 1, data->num_cities);
+  pbl_snprintf(buf, sizeof(buf), "%d/%d", prv_shown_city(data) + 1, data->num_cities);
   graphics_draw_text(ctx, buf, data->font_status, status_box, GTextOverflowModeTrailingEllipsis,
                      GTextAlignmentRight, nullptr);
+}
 
-  // City, with an arrow for the watch's own place.
-  const GRect city_box = GRect(TEXT_X, CITY_Y, TEXT_W, CITY_H);
-  graphics_draw_text(ctx, city->name, data->font_city, city_box, GTextOverflowModeTrailingEllipsis,
+// City, with an arrow for the watch's own place.
+static void prv_city_proc(Layer *layer, GContext *ctx) {
+  TimeTravelerData *data = app_state_get_user_data();
+  const int index = prv_shown_city(data);
+  const char *name = data->cities[index].name;
+  const GColor fg = prv_fg(data);
+  const GRect box = GRect(0, prv_scroll(data), TEXT_W, CITY_H);
+
+  graphics_context_set_text_color(ctx, fg);
+  graphics_draw_text(ctx, name, data->font_city, box, GTextOverflowModeTrailingEllipsis,
                      GTextAlignmentLeft, nullptr);
-  if (user) {
+  if (index == data->user) {
     const GSize size = app_graphics_text_layout_get_content_size(
-        city->name, data->font_city, city_box, GTextOverflowModeTrailingEllipsis,
-        GTextAlignmentLeft);
+        name, data->font_city, box, GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
     prv_gps_arrow(ctx, fg,
-                  GPoint(TEXT_X + size.w + ARROW_SPACING + ARROW_ADJUST,
-                         CITY_Y + (CITY_H - ARROW_H) / 2 + ARROW_ADJUST));
+                  GPoint(size.w + ARROW_SPACING + ARROW_ADJUST,
+                         box.origin.y + (CITY_H - ARROW_H) / 2 + ARROW_ADJUST));
   }
+}
 
-  graphics_draw_line(ctx, GPoint(MARGIN, RULER_Y), GPoint(W - MARGIN, RULER_Y));
+static void prv_ruler_proc(Layer *layer, GContext *ctx) {
+  TimeTravelerData *data = app_state_get_user_data();
+  const int y = RULER_LINE + prv_scroll(data);
 
-  // The city's time: the watch's wall clock moved by the offsets' difference.
-  const int relative = user ? 0 : city->offset - local.tm_gmtoff / PBL_SEC_PER_MIN;
-  const int minutes =
-      (((local.tm_hour * 60 + local.tm_min + relative) % PBL_MIN_PER_DAY) + PBL_MIN_PER_DAY) %
-      PBL_MIN_PER_DAY;
-  const int hour = minutes / 60;
-  const GRect time_box = GRect(TEXT_X, TIME_Y, W - TEXT_X, TIME_H);
+  graphics_context_set_stroke_color(ctx, prv_fg(data));
+  graphics_draw_line(ctx, GPoint(0, y), GPoint(layer->bounds.size.w, y));
+}
+
+static void prv_time_proc(Layer *layer, GContext *ctx) {
+  TimeTravelerData *data = app_state_get_user_data();
+  struct pbl_tm local;
+  char buf[8];
+
+  clock_get_time_tm(&local);
+  const Numbers numbers = prv_shown_numbers(data, &local);
+  const int hour = numbers.hour;
+  const GRect box = GRect(0, prv_scroll_numbers(data), layer->bounds.size.w, TIME_H);
   if (clock_is_24h_style()) {
-    pbl_snprintf(buf, sizeof(buf), "%02d:%02d", hour, minutes % 60);
+    pbl_snprintf(buf, sizeof(buf), "%02d:%02d", hour, numbers.minute);
   } else {
-    pbl_snprintf(buf, sizeof(buf), "%d:%02d", (hour % 12) ? (hour % 12) : 12, minutes % 60);
+    pbl_snprintf(buf, sizeof(buf), "%d:%02d", (hour % 12) ? (hour % 12) : 12, numbers.minute);
   }
-  graphics_draw_text(ctx, buf, data->font_time, time_box, GTextOverflowModeTrailingEllipsis,
+  graphics_context_set_text_color(ctx, prv_fg(data));
+  graphics_draw_text(ctx, buf, data->font_time, box, GTextOverflowModeTrailingEllipsis,
                      GTextAlignmentLeft, nullptr);
   if (!clock_is_24h_style()) {
     const GSize size = app_graphics_text_layout_get_content_size(
-        buf, data->font_time, time_box, GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
+        buf, data->font_time, box, GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft);
     graphics_draw_text(ctx, hour < 12 ? "AM" : "PM", data->font_meridiem,
-                       GRect(TEXT_X + size.w + 2, MERIDIEM_Y, MERIDIEM_W, TIME_H),
+                       GRect(size.w + 2, box.origin.y + MERIDIEM_Y - TIME_Y, MERIDIEM_W, TIME_H),
                        GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, nullptr);
   }
+}
 
-  prv_relative_info(city, user, &local, now, buf, sizeof(buf));
-  graphics_draw_text(ctx, buf, data->font_info, GRect(TEXT_X, INFO_Y, TEXT_W, INFO_H),
+static void prv_info_proc(Layer *layer, GContext *ctx) {
+  TimeTravelerData *data = app_state_get_user_data();
+  struct pbl_tm local;
+  char buf[36];
+
+  clock_get_time_tm(&local);
+  prv_relative_info(data, data->current, prv_shown_numbers(data, &local).offset, &local, buf,
+                    sizeof(buf));
+  graphics_context_set_text_color(ctx, prv_fg(data));
+  graphics_draw_text(ctx, buf, data->font_info, GRect(0, prv_scroll_numbers(data), TEXT_W, INFO_H),
                      GTextOverflowModeTrailingEllipsis, GTextAlignmentLeft, nullptr);
 }
 
@@ -458,8 +638,6 @@ static void prv_night_span(GContext *ctx, const GBitmap *night, int row, int fro
 
 static void prv_map_proc(Layer *layer, GContext *ctx) {
   TimeTravelerData *data = app_state_get_user_data();
-  const City *city = &data->cities[data->current];
-  const bool night = prv_is_night(data, city);
 
   graphics_draw_bitmap_in_rect(ctx, data->map_day, &MAP_IMAGE_RECT);
   for (int row = 0; row < MAP_ROWS; row++) {
@@ -475,9 +653,9 @@ static void prv_map_proc(Layer *layer, GContext *ctx) {
     }
   }
 
-  const GPoint dot = prv_map_point(city);
+  const GPoint dot = prv_dot(data);
   const GRect bounds = layer->bounds;
-  graphics_context_set_stroke_color(ctx, night ? GColorWhite : GColorBlack);
+  graphics_context_set_stroke_color(ctx, prv_fg(data));
   graphics_draw_line(ctx, GPoint(0, dot.y), GPoint(bounds.size.w, dot.y));
   graphics_draw_line(ctx, GPoint(dot.x, 0), GPoint(dot.x, bounds.size.h));
   graphics_context_set_fill_color(ctx, GColorWhite);
@@ -488,34 +666,60 @@ static void prv_map_proc(Layer *layer, GContext *ctx) {
 
 // ---------------------------------------------------------------------------- events
 
-static void prv_show(TimeTravelerData *data, int index) {
-  data->current = (index + data->num_cities) % data->num_cities;
-  layer_mark_dirty(window_get_root_layer(&data->window));
+static void prv_show(TimeTravelerData *data, int index, int direction) {
+  index = (index + data->num_cities) % data->num_cities;
+  if (index == data->current) {
+    return;
+  }
+
+  // The new transition starts from what is on screen now.
+  struct pbl_tm local;
+  clock_get_time_tm(&local);
+  const Transition from = {
+    .from = prv_shown_city(data),
+    .direction = direction,
+    .dot_from = prv_dot(data),
+    .numbers_from = prv_shown_numbers(data, &local),
+    .night_from = prv_night(data),
+  };
+  if (prv_animating(data)) {
+    animation_unschedule(data->transition.animation);
+  }
+  data->transition = from;
+  data->current = index;
+
+  Animation *animation = animation_create();
+  animation_set_duration(animation, ANIM_MS);
+  animation_set_curve(animation, AnimationCurveLinear);
+  animation_set_implementation(animation, &s_transition);
+  animation_set_handlers(animation, (AnimationHandlers){.stopped = prv_transition_stopped}, data);
+  data->transition.animation = animation;
+  animation_schedule(animation);
 }
 
 static void prv_up(ClickRecognizerRef recognizer, void *context) {
   TimeTravelerData *data = context;
-  prv_show(data, data->current - 1);
+  prv_show(data, data->current - 1, -1);
 }
 
 static void prv_down(ClickRecognizerRef recognizer, void *context) {
   TimeTravelerData *data = context;
-  prv_show(data, data->current + 1);
+  prv_show(data, data->current + 1, 1);
 }
 
 static void prv_first(ClickRecognizerRef recognizer, void *context) {
   TimeTravelerData *data = context;
-  prv_show(data, 0);
+  prv_show(data, 0, -1);
 }
 
 static void prv_last(ClickRecognizerRef recognizer, void *context) {
   TimeTravelerData *data = context;
-  prv_show(data, data->num_cities - 1);
+  prv_show(data, data->num_cities - 1, 1);
 }
 
 static void prv_home(ClickRecognizerRef recognizer, void *context) {
   TimeTravelerData *data = context;
-  prv_show(data, data->user);
+  prv_show(data, data->user, (data->current < data->user) ? 1 : -1);
 }
 
 static void prv_click_config(void *context) {
@@ -535,7 +739,13 @@ static void prv_tick_handler(struct pbl_tm *tick_time, TimeUnits units_changed) 
     prv_update_offsets(data, now);
   }
   prv_update_daylight(data, now);
-  layer_mark_dirty(window_get_root_layer(&data->window));
+  prv_redraw(data);
+}
+
+static void prv_child(Layer *parent, Layer *layer, GRect frame, LayerUpdateProc proc) {
+  layer_init(layer, &frame);
+  layer_set_update_proc(layer, proc);
+  layer_add_child(parent, layer);
 }
 
 static void prv_window_load(Window *window) {
@@ -543,9 +753,12 @@ static void prv_window_load(Window *window) {
   Layer *root = window_get_root_layer(window);
 
   layer_set_update_proc(root, prv_window_proc);
-  layer_init(&data->map_layer, &MAP_RECT);
-  layer_set_update_proc(&data->map_layer, prv_map_proc);
-  layer_add_child(root, &data->map_layer);
+  prv_child(root, &data->map_layer, MAP_RECT, prv_map_proc);
+  prv_child(root, &data->city_layer, GRect(TEXT_X, CITY_Y, W - TEXT_X, CITY_H), prv_city_proc);
+  prv_child(root, &data->ruler_layer, GRect(MARGIN, RULER_Y - RULER_LINE, W - 2 * MARGIN, 20),
+            prv_ruler_proc);
+  prv_child(root, &data->time_layer, GRect(TEXT_X, TIME_Y, W - TEXT_X, TIME_H), prv_time_proc);
+  prv_child(root, &data->info_layer, GRect(TEXT_X, INFO_Y, TEXT_W, INFO_H), prv_info_proc);
 
   data->map_day = gbitmap_create_with_resource(RESOURCE_ID_TIME_TRAVELER_MAP_DAY);
   data->map_night = gbitmap_create_with_resource(RESOURCE_ID_TIME_TRAVELER_MAP_NIGHT);
@@ -559,8 +772,15 @@ static void prv_window_load(Window *window) {
 static void prv_window_unload(Window *window) {
   TimeTravelerData *data = window_get_user_data(window);
 
+  if (prv_animating(data)) {
+    animation_unschedule(data->transition.animation);
+  }
   gbitmap_destroy(data->map_night);
   gbitmap_destroy(data->map_day);
+  layer_deinit(&data->info_layer);
+  layer_deinit(&data->time_layer);
+  layer_deinit(&data->ruler_layer);
+  layer_deinit(&data->city_layer);
   layer_deinit(&data->map_layer);
 }
 
