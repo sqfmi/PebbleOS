@@ -47,4 +47,13 @@ config APPS_WATCH_BRUTAL
     help
       BRUTAL, by irek, with its default settings. It is GPL-2.0-or-later.
 
+config APPS_WATCH_MESH
+    bool "Pebble Mesh watch face"
+    depends on BOARD_WATCHY
+    default y
+    help
+      Pebble Mesh, by peerdavid and koichirose, with its default
+      settings: the dark theme, with the weather, temperature, steps
+      and battery in its corners.
+
 endmenu

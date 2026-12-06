@@ -48,6 +48,14 @@
       ]
     },
     {
+      "id": -198,
+      "enum": "MESH",
+      "md_fn": "mesh_get_app_info",
+      "ifdefs": [
+        "CONFIG_APPS_WATCH_MESH"
+      ]
+    },
+    {
       "id": -69,
       "enum": "TICTOC",
       "md_fn": "tictoc_get_app_info"
