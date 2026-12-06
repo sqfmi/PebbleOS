@@ -40,6 +40,14 @@
       ]
     },
     {
+      "id": -197,
+      "enum": "BRUTAL",
+      "md_fn": "brutal_get_app_info",
+      "ifdefs": [
+        "CONFIG_APPS_WATCH_BRUTAL"
+      ]
+    },
+    {
       "id": -69,
       "enum": "TICTOC",
       "md_fn": "tictoc_get_app_info"

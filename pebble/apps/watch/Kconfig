@@ -40,4 +40,11 @@ config APPS_WATCH_COMIC_WEATHER
       distributed under the GPL-3.0. Its images and font are built into
       the system resources.
 
+config APPS_WATCH_BRUTAL
+    bool "BRUTAL watch face"
+    depends on BOARD_WATCHY
+    default y
+    help
+      BRUTAL, by irek, with its default settings. It is GPL-2.0-or-later.
+
 endmenu
