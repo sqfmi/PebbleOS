@@ -72,4 +72,13 @@ config APPS_WATCH_CASIO
       Casio AE-20W, by PanicMan, scaled for the 200x200 display, with
       its seconds left out. Its repository states no license.
 
+config APPS_WATCH_TIME_TRAVELER
+    bool "Time Traveler world clock app"
+    depends on BOARD_WATCHY
+    default y
+    help
+      Time Traveler, by Dan Tilden, a world clock over a sunlit map,
+      its greys dithered for the 1-bit display. Each city's UTC offset
+      comes from the timezone database. It is MIT.
+
 endmenu

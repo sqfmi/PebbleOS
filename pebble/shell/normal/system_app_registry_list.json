@@ -72,6 +72,14 @@
       ]
     },
     {
+      "id": -201,
+      "enum": "TIME_TRAVELER",
+      "md_fn": "time_traveler_get_app_info",
+      "ifdefs": [
+        "CONFIG_APPS_WATCH_TIME_TRAVELER"
+      ]
+    },
+    {
       "id": -69,
       "enum": "TICTOC",
       "md_fn": "tictoc_get_app_info"
