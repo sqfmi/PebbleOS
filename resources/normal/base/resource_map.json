@@ -3015,6 +3015,33 @@
       "file": "normal/watchy/fonts/ShareTechMono-Regular.ttf",
       "characterRegex": "[0-9A-Z%° -]",
       "config": "CONFIG_APPS_WATCH_RUNTIME"
+    },
+    {
+      "type": "pbi",
+      "name": "CASIO_BACKGROUND",
+      "file": "normal/watchy/images/casio/background.png",
+      "config": "CONFIG_APPS_WATCH_CASIO"
+    },
+    {
+      "type": "pbi",
+      "name": "CASIO_SPRITES",
+      "file": "normal/watchy/images/casio/sprites.png",
+      "config": "CONFIG_APPS_WATCH_CASIO"
+    },
+    {
+      "type": "font",
+      "name": "CASIO_DIGITAL_24",
+      "file": "normal/watchy/fonts/DigitalBold2.ttf",
+      "characterRegex": "[-/0-9.]",
+      "config": "CONFIG_APPS_WATCH_CASIO"
+    },
+    {
+      "type": "font",
+      "name": "CASIO_DIGITAL_48",
+      "file": "normal/watchy/fonts/DigitalBold2.ttf",
+      "characterRegex": "[-/0-9.: ]",
+      "trackingAdjust": -1,
+      "config": "CONFIG_APPS_WATCH_CASIO"
     }
   ],
   "timeline": [
