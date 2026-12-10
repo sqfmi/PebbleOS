@@ -68,9 +68,11 @@ GetBytesStorageType prv_get_storage_type_for_object(GetBytesObjectType object_ty
 
 bool gb_storage_setup(GetBytesStorage *storage, GetBytesObjectType object_type,
                       GetBytesStorageInfo *info) {
-  for (unsigned int i = 0; i < PBL_ARRAY_SIZE(s_get_bytes_impls); i++) {
-    if (s_get_bytes_impls[i].type == prv_get_storage_type_for_object(object_type)) {
-      storage->impl = &s_get_bytes_impls[i];
+  // A pointer, as the table is empty in release builds without coredumps.
+  for (const GetBytesStorageImplementation *impl = s_get_bytes_impls;
+       impl < s_get_bytes_impls + PBL_ARRAY_SIZE(s_get_bytes_impls); impl++) {
+    if (impl->type == prv_get_storage_type_for_object(object_type)) {
+      storage->impl = impl;
 
       if (storage->impl->setup) {
         return storage->impl->setup(storage, object_type, info);
