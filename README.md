@@ -8,7 +8,7 @@
   <a href="https://forum.repebble.com/"><img src="https://img.shields.io/discourse/posts?server=https%3A%2F%2Fforum.repebble.com&label=forum"></a>
 </p>
 
-# PebbleOS for Watchy (EXPERIMENTAL)
+# PebbleOS for [Watchy](https://watchy.sqfmi.com) (EXPERIMENTAL)
 
 > [!WARNING]
 > **This is an EXPERIMENTAL branch of PebbleOS with support for
