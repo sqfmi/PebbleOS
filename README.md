@@ -8,11 +8,11 @@
   <a href="https://forum.repebble.com/"><img src="https://img.shields.io/discourse/posts?server=https%3A%2F%2Fforum.repebble.com&label=forum"></a>
 </p>
 
-# PebbleOS for Watchy v3 (EXPERIMENTAL)
+# PebbleOS for Watchy (EXPERIMENTAL)
 
 > [!WARNING]
 > **This is an EXPERIMENTAL branch of PebbleOS with support for
-> [Watchy v3](https://watchy.sqfmi.com) hardware (ESP32-S3).**
+> [Watchy](https://watchy.sqfmi.com) hardware (v3 ESP32-S3).**
 >
 > It is not optimized for performance yet: **battery life is sub-optimal**,
 > and you may run into **occasional bugs and crashes**. Use it at your own
@@ -56,7 +56,9 @@ does not change in bootloader mode.
 4. Set **Flash Address** to `0x0`. The page's default, `0x1000`, does not
    work on the ESP32-S3.
 5. Click **Choose File** and pick `pebbleos-watchy-v0.1.0.bin`.
-6. Click **Program** and wait for the write to finish.
+6. Make sure to check the box **Erase all**
+7. Click **Program** and wait for the write to finish.
+8. Reset Watchy (instructions below)
 
 ### 4. Reset the Watchy
 
@@ -84,8 +86,8 @@ built into the firmware for the Watchy:
 | Comic Weather HR | chocholom | <https://github.com/chocholom/pebble_commics_weather_watchface> |
 | FireWatch Dynamic | Satvik Maurya | <https://github.com/satvikmaurya/FireWatchDynamic> |
 | Pebble Mesh | peerdavid and koichirose | <https://github.com/peerdavid/pebble-mesh> |
-| Runtime | Andrew Klitbo (Null Syntax) | |
-| Time Traveler (world clock app) | Dan Tilden (freakified) | |
+| Runtime | Andrew Klitbo (Null Syntax) | <https://github.com/AKlitbo/pebble-watchfaces> |
+| Time Traveler (world clock app) | Dan Tilden (freakified) | <https://github.com/freakified/time-traveler> |
 
 Each port keeps the license of its original; see the headers of the files
 under [pebble/apps/watch](pebble/apps/watch).
@@ -117,22 +119,22 @@ esptool.py --chip esp32s3 merge_bin -o pebbleos-watchy.bin @flash_args
 
 The rest of this README is the upstream PebbleOS one.
 
-## Resources
+## PebbleOS Resources
 
 Here's a quick summary of resources to help you find your way around:
 
-### Getting Started
+### PebbleOS Getting Started
 
 - 📖 [Documentation](https://pebbleos.readthedocs.io/latest)
 - 🚀 [Quickstart](https://pebbleos.readthedocs.io/latest/getting_started/index.html)
 
-### Code and Development
+### PebbleOS Code and Development
 
 - ⌚ [Source Code Repository](https://github.com/coredevices/PebbleOS)
 - 🐛 [Issue Tracker](https://github.com/coredevices/PebbleOS/issues)
 - 🤝 [Contribution Guide](CONTRIBUTING.md)
 
-### Community and Support
+### PebbleOS Community and Support
 
 - 💬 [Discord](https://discordapp.com/invite/aRUAYFN)
 - 👥 [Discussions](https://github.com/coredevices/PebbleOS/discussions)
